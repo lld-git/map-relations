@@ -174,6 +174,14 @@ Ordem atual: B00 → B00b → B01 → **B04** → B02 → B02b → B03 → B04 (
   465 testes; `make check` e `make ci` verdes. A fase 6 (§9) saiu do bloco.
   Relatório: [docs/blocks/B02.md](blocks/B02.md).
 
+- **B02c** — capítulo de controle, branch `b02c-controle` (a partir do master com o B02;
+  sem push). `gold template` (arquivo às cegas: cabeçalho, regras e entidades; nunca
+  sobrescreve) e `gold compare` (humano como referência; motor do `eval` com medidas
+  estrita e relaxada; nomes → ids por alias; só evidência que apoia conta como prova;
+  divergências por relação com `cap. X, § Y`, sem trechos). `make gold-template`,
+  `make gold-compare`. 480 testes (15 novos, incluindo alegada com evidência que contradiz);
+  `make check` e `make ci` verdes. Relatório: [docs/blocks/B02c.md](blocks/B02c.md).
+
 ## Pendências
 
 - **B04d: `classify_titles`/`classify_headings` não unificados.** Tentei
@@ -205,8 +213,9 @@ Ordem atual: B00 → B00b → B01 → **B04** → B02 → B02b → B03 → B04 (
   IngestResult (hoje é o único candidato real em codigo_morto.txt).
 - B02 (Leon): resolver a relação #3 do rascunho (D4), rodar `make gold-convert` e conferir
   `processo.gold.json` (ainda não existe); só então `make eval` roda contra a obra real.
-- Bloco do capítulo de controle (§9 do plano do B02), a abrir depois da mesclagem do B02:
-  `gold template`, `gold compare`, anotação do modelo para o cap. 5 e anotação às cegas do Leon.
+- Capítulo de controle (cap. 5): comandos prontos no B02c; faltam a anotação do modelo
+  (`processo.modelo.cap5.json`, às cegas, mesmo processo externo dos caps. 1–3), a do Leon
+  (`gold template` → anotar → `gold fill-offsets`) e a adjudicação.
 - Seção B02b do CLAUDE.md a reescrever na linha do §8 (MLflow cobre tabelas e comparação;
   painel só com telas de domínio): aguarda a aprovação do Leon.
 - Medir o peso do `mlflow-skinny` na imagem dev (plano §14).
@@ -230,6 +239,13 @@ Ordem atual: B00 → B00b → B01 → **B04** → B02 → B02b → B03 → B04 (
 - ADR 013 — MLflow atrás de `RunTracker`; endereço fora da máquina recusado.
 
 ## Handoff
+
+**B02c (2026-11-28):** ver o bullet "B02c" em Concluído. Falta o Leon revisar e mesclar
+(`b02c-controle`, sem push). Próximo passo é de dados: resolver a relação #3 do rascunho,
+`make gold-convert`, depois `make gold-template` para o cap. 5 e anotar às cegas; a anotação
+do modelo vem do processo externo. Depois `make gold-compare ... CHAPTER=5`. A seção B02b do
+CLAUDE.md (reescrita aprovada) ainda não foi aplicada nesta branch: ela está na `docs-site`.
+Como retomar: `make check` verde; `make ci` exige `git add` antes.
 
 **B02 concluído** na branch `b02-gabarito` (sem push), nas fases 0 a 5 e 7 do plano
 ([docs/plans/B02.md](plans/B02.md)); relatório em [docs/blocks/B02.md](blocks/B02.md). 465

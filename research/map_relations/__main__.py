@@ -6,6 +6,7 @@
     python -m map_relations clean [--apply]     # pastas órfãs em processed/
     python -m map_relations ontology check [arquivo]  # valida a ontologia de relações
     python -m map_relations gold fill-offsets|convert-draft|validate  # gabarito (B02)
+    python -m map_relations gold template|compare  # capítulo de controle (B02c)
     python -m map_relations eval --run <arq> --gold <arq> [--track]    # avaliação (B02)
 
 O arquivo deve estar em data/raw/. Saída em data/processed/<hash_do_arquivo>/.
@@ -391,6 +392,21 @@ def main(argv: list[str] | None = None) -> int:
     p_val.add_argument("--gold", type=Path, required=True)
     p_val.add_argument("--canonical", type=Path, help=canon_help)
 
+    p_tpl = gold_sub.add_parser(
+        "template", help="gabarito às cegas de um capítulo: só cabeçalho, regras e entidades"
+    )
+    p_tpl.add_argument("--gold", type=Path, required=True)
+    p_tpl.add_argument("--chapter", required=True)
+    p_tpl.add_argument("--out", type=Path, required=True, help="arquivo novo (nunca sobrescreve)")
+    p_cmp = gold_sub.add_parser(
+        "compare", help="compara a anotação do modelo com a do humano (referência) num capítulo"
+    )
+    p_cmp.add_argument("--reference", type=Path, required=True, help="anotação do humano")
+    p_cmp.add_argument("--candidate", type=Path, required=True, help="anotação do modelo")
+    p_cmp.add_argument("--chapter", required=True)
+    p_cmp.add_argument("--canonical", type=Path, help=canon_help)
+    p_cmp.add_argument("--report", type=Path, help="relatório JSON (sem trechos do texto)")
+
     p_eval = sub.add_parser("eval", help="avalia uma execução contra o gabarito (B02 §7)")
     p_eval.add_argument("--run", type=Path, required=True, help="arquivo de execução (RunFile)")
     p_eval.add_argument("--gold", type=Path, required=True, help="gabarito (sem padrão)")
@@ -427,6 +443,13 @@ def main(argv: list[str] | None = None) -> int:
         if args.gold_command == "convert-draft":
             return gold_cli.cmd_convert_draft(
                 args.draft, args.canonical, args.out, args.report, PROCESSED_DIR
+            )
+        if args.gold_command == "template":
+            return gold_cli.cmd_template(args.gold, args.chapter, args.out)
+        if args.gold_command == "compare":
+            return gold_cli.cmd_compare(
+                args.reference, args.candidate, args.chapter, args.canonical, args.report,
+                PROCESSED_DIR,
             )
         return gold_cli.cmd_validate(args.gold, args.canonical, PROCESSED_DIR)
     parser.error(f"comando desconhecido: {args.command}")

@@ -22,6 +22,9 @@ from map_relations.evaluation.fill_offsets import (
     load_canonical,
 )
 from map_relations.evaluation.gold import load_gold, validate_gold
+from map_relations.evaluation.gold_compare import compare_gold, render
+from map_relations.evaluation.gold_template import make_template
+from map_relations.evaluation.matching import EvalInputError
 from map_relations.ontology_io import load_ontology
 
 
@@ -119,3 +122,51 @@ def cmd_validate(gold: Path, canonical: Path | None, processed: Path) -> int:
         f"{len(rep.errors)} erro(s), {len(rep.warnings)} aviso(s)"
     )
     return 0 if rep.ok else 1
+
+
+def cmd_template(gold: Path, chapter: str, out: Path) -> int:
+    if _same_file(out, gold):
+        return _err("--out não pode ser igual a --gold (a entrada nunca é sobrescrita)")
+    if out.exists():
+        return _err(f"{out} já existe: a anotação humana nunca é sobrescrita")
+    try:
+        data = make_template(load_gold(gold), chapter)
+    except (OSError, ValueError, ValidationError) as exc:
+        return _err(str(exc).splitlines()[0])
+    _write_json(out, data)
+    print(f"gravado: {out} ({len(data['entities'])} entidades, sem relações nem pares de controle)")
+    return 0
+
+
+def cmd_compare(
+    reference: Path,
+    candidate: Path,
+    chapter: str,
+    canonical: Path | None,
+    report: Path | None,
+    processed: Path,
+) -> int:
+    try:
+        canon = _canonical(canonical, processed)
+        ref = load_gold(reference)
+        cand = load_gold(candidate)
+    except (CanonicalError, OSError, ValueError, ValidationError) as exc:
+        return _err(str(exc).splitlines()[0])
+    ontology = load_ontology()
+    bad = False
+    for label, g in (("referência", ref), ("candidato", cand)):
+        rep = validate_gold(g, ontology, canon)
+        for e in rep.errors:
+            print(f"erro ({label}): {e}")
+        bad = bad or not rep.ok
+    if bad:
+        print("nada foi comparado: corrija os arquivos (gold validate)", file=sys.stderr)
+        return 1
+    try:
+        result = compare_gold(ref, cand, ontology, canon, chapter)
+    except EvalInputError as exc:
+        return _err("; ".join(exc.errors))
+    print(render(result))
+    if report is not None:
+        _write_json(report, result)
+    return 0
