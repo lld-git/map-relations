@@ -12,6 +12,7 @@ stem = $(basename $(notdir $(PDF)))
 # mudar as flags exige mudar o slug (e vice-versa) — cria um cache novo.
 DOCLING_FLAGS = --no-ocr --no-tables --image-export-mode placeholder --page-batch-size 1
 
+.PHONY: eval mlflow mlflow-stop test lint typecheck schema schema-check check ci ci-test ci-prod gold-fill gold-convert gold-validate gold-template gold-compare ingest map shell docling compare compare-all clean-processed
 .PHONY: eval mlflow mlflow-stop test lint typecheck schema schema-check check ci ci-context ci-test ci-prod gold-fill gold-convert gold-validate ingest map shell docling compare compare-all clean-processed docs docs-stop docs-build
 
 test:
@@ -116,6 +117,21 @@ ifndef GOLD
 	$(error uso: make gold-validate GOLD=<arquivo>)
 endif
 	$(RUN) python -m map_relations gold validate --gold $(GOLD)
+
+# Capítulo de controle (B02 §9)
+# make gold-template GOLD=data/golden/processo.gold.json CHAPTER=5 OUT=data/golden/processo.controle.cap5.json
+# make gold-compare REF=<humano> CAND=<modelo> CHAPTER=5 [REPORT=<json>]
+gold-template:
+ifndef GOLD
+	$(error uso: make gold-template GOLD=<gabarito> CHAPTER=<n> OUT=<arquivo novo>)
+endif
+	$(RUN) python -m map_relations gold template --gold $(GOLD) --chapter $(CHAPTER) --out $(OUT)
+
+gold-compare:
+ifndef REF
+	$(error uso: make gold-compare REF=<humano> CAND=<modelo> CHAPTER=<n> [REPORT=<json>])
+endif
+	$(RUN) python -m map_relations gold compare --reference $(REF) --candidate $(CAND) --chapter $(CHAPTER) $(if $(REPORT),--report $(REPORT))
 
 # Uso: make ingest PDF=livro.pdf  (o arquivo deve estar em data/raw/).
 # Para PDF a rota padrão é o Docling; sem cache (exit 3), roda o serviço e repete.
