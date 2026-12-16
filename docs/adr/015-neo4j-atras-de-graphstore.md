@@ -31,8 +31,8 @@ dependa de banco, e o princípio 2 manda pôr toda dependência externa atrás d
 
 - **PostgreSQL com Apache AGE:** um banco só para grafo e metadados, mas Cypher parcial,
   ecossistema de algoritmos menor e mais trabalho de índice de texto em português.
-- **KùzuDB:** embutido e rápido, mas o projeto foi arquivado (segundo o plano); risco de
-  manutenção alto para a V2 e a V3.
+- **KùzuDB:** embutido e rápido, mas o projeto foi arquivado em outubro de 2025 (fato
+  confirmado); sem manutenção, o risco é alto demais para a V2 e a V3.
 - **Neo4j Enterprise (ou AuraDB):** vários bancos e isolamento nativo por projeto, mas
   custo ou limites de plano incompatíveis com custo fixo zero. Fica como saída quando
   houver vários usuários com dados isolados.

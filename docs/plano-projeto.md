@@ -130,7 +130,7 @@ A stack escolhida cobre a V1, a V2 e a V3 sem troca de componente principal. O p
 | Conversão | Docling (padrão), camada comum LayoutItem; MinerU avaliado; pdf.js no navegador no futuro | PDF digital, EPUB, TXT, Markdown | PDF escaneado exige OCR; página da web entra na V2 |
 | Ontologia | YAML validado, trava de ids, geração de tipos | Pessoas (V1), lugares (V2), eventos (V3), áreas novas | RDF e SHACL só se houver integração externa |
 | Linguagem natural | spaCy para português | Nomes próprios, menções, apoio ao elenco | Fraco em personagens sem nome e em pronomes; o modelo de linguagem cobre |
-| Modelos de linguagem | LlmEngine assíncrono; padrão: Mistral no plano gratuito da La Plateforme; alternativas: Anthropic, OpenAI, Ollama local | Elenco, extração, verificação | Plano gratuito com 1 requisição por segundo; obra protegida só com o uso para treino desligado e confirmado, senão Ollama local |
+| Modelos de linguagem | LlmEngine assíncrono; padrão: Mistral no plano gratuito da La Plateforme; alternativas: Anthropic, OpenAI, Ollama local | Elenco, extração, verificação | Plano gratuito pode usar os dados para treino: só domínio público; obra protegida usa Ollama local ou o plano Scale (ADR 022); limite de requisições conferido no painel ao criar a conta |
 | Grafo | Neo4j Community (versão fixada), Cypher, índice de texto em português, APOC | Nós, relações, provas, busca, exportação | Um banco de usuário, sem cluster; projetos separados por project\_id |
 | Algoritmos de grafo | Neo4j Graph Data Science, edição Community | Centralidade, comunidades, caminhos (V3) | Edição gratuita com limite de núcleos de CPU |
 | Busca por sentido | Índice vetorial do Neo4j | V3 | Embeddings gerados à parte |
@@ -349,7 +349,7 @@ Sete fases, 33 tarefas, entre 255 e 388 horas de trabalho do Leon, incluindo pla
 
 | Id | Tarefa | Horas | Critério de aceite |
 | --- | --- | --- | --- |
-| F0.1 | Gabarito dos caps. 1 a 3: remover paratexto, trocar a citação do Franz, converter e validar | 2–4 | `make gold-validate` sem erros; 39 relações; regra do paratexto atualizada |
+| F0.1 | Gabarito dos caps. 1 a 3: remover paratexto, trocar a citação do Franz, converter e validar | 2–4 | Gabarito válido, sem erros, com as rejeitadas registradas |
 | F0.2 | Bloco do controle (§9 do B02): `gold template` e `gold compare` | 4–6 | Testes sintéticos; relatório de comparação estrito e relaxado |
 | F0.3 | Anotação às cegas do cap. 5 e adjudicação com a do modelo | 4–6 | Concordância registrada no relatório; decisão sobre revisão dos caps. 1 a 3 |
 | F0.4 | Revisão completa dos caps. 1 a 3 (provas extras, `modelo_revisado`) | 6–10 | Todas as relações com origem revisada ou removidas |
@@ -459,7 +459,7 @@ Os três maiores riscos são o recall do motor ficar abaixo da meta, a régua (g
 | Custo de modelo por obra | Gasto inesperado | Estimativa antes de rodar; nível N1 barato; modelos menores na passada dirigida |
 | Personagem sem nome e pronomes | Relações perdidas | Elenco com funções; se a primeira medição der recall abaixo de 0,45, a correferência de pronomes entra na V1 (portão da F2.3) |
 | Escopo crescer (lugares antes da hora) | V1 não termina | Lugares e eventos só pela ontologia, depois do aceite |
-| Conteúdo protegido vazar | Problema legal | Política do ADR 022; testes de .gitignore e .dockerignore; gitleaks; obra protegida só vai ao Mistral com o uso para treino desligado e confirmado no painel, senão Ollama local |
+| Conteúdo protegido vazar | Problema legal | Política do ADR 022; testes de .gitignore e .dockerignore; gitleaks; obra protegida nunca vai ao Mistral gratuito (pode treinar com os dados): usa Ollama local ou o plano Scale |
 | Ferramentas novas (Zensical, LadybugDB, versões do Neo4j) mudarem | Retrabalho | Versões fixadas; acesso ao banco só pelo GraphStore |
 
 ## Fluxo de trabalho

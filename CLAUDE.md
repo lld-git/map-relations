@@ -1,11 +1,16 @@
 # Mapa de Relações
 
 ## Contexto
-Aplicação web que transforma documentos em um dossiê navegável de pessoas,
-relações, provas, linha do tempo e notas. O produto final roda quase todo no
-navegador para manter custo fixo perto de zero. O motor de IA é do usuário ou local.
-Demonstração: O Processo, de Franz Kafka (domínio público).
-Esta fase pesquisa o método em Python. O porte para TypeScript só ocorre após o C2.
+Aplicação web que transforma documentos em um grafo navegável de pessoas,
+relações e provas, com cada relação apontando para o trecho literal que a sustenta.
+O trabalho segue o plano da V1 (docs/plano-projeto.md, fases F0 a F6 em docs/phases.md)
+e os ADRs 014 a 024.
+Motor e serviços em Python, em Docker; interface em React com TypeScript e Vite no
+Cloudflare Pages; back na Oracle Always Free via Cloudflare Tunnel; custo fixo zero (ADR 021).
+Modelo de linguagem: Mistral por padrão; obra protegida só com Ollama local ou o plano
+Scale da Mistral (ADR 018 e 022).
+Demonstração pública: O Alienista, de Machado de Assis (domínio público).
+Teste interno, só local: O Processo, de Franz Kafka, numa edição protegida.
 
 ## Rotina de sessão
 No início de cada sessão, leia CLAUDE.md e docs/status.md antes de agir.
@@ -55,16 +60,23 @@ Quando atualizar cada arquivo:
     Docker Desktop é pequeno e enche rápido com camadas antigas.
 
 ## Método de extração
-N0 elenco e menções; N1 pares e fatos; N2 lacunas com memória.
-N3 dossiê de um par; N4 lentes de extração; N5 síntese com relações verificadas.
-N0 e N1 rodam sempre. N3, N4 e N5 rodam sob demanda, com limite de chamadas.
+Pipeline do ADR 018: ingestão, elenco e menções rodam sempre e não são nível.
+N1: passada única (baseline). N2: N1 + candidatos por menções no documento inteiro e
+passadas dirigidas por par. N3: N2 + contraprova completa na verificação cega.
+A verificação cega e as regras da ontologia valem em todo nível.
+A lente restringe a extração a famílias da ontologia; é parâmetro, não nível.
 Lente de extração é uma receita versionada; lente de visualização não chama IA.
-Nenhum nível entra no produto sem passar no teste por níveis.
+Cada etapa além da N1 só fica se melhorar as métricas contra a passada única.
+Correspondência com os antigos N0 a N5: ADR 018.
 
-## Stack desta fase
-Python 3.12, uv, pytest, ruff, mypy, Pydantic, spaCy com modelo em português,
-RapidFuzz, NetworkX, httpx e Docling. Não adicione framework de agente.
-Cliente de IA só por adaptador compatível com OpenAI.
+## Stack
+Motor: Python 3.12, uv, pytest, ruff, mypy, Pydantic, spaCy com modelo em português,
+RapidFuzz, NetworkX, httpx e Docling.
+V1 (plano e ADRs 014 a 024): Neo4j Community atrás de GraphStore, FastAPI, SDK do MCP,
+SQLite para tarefas, MLflow local; React, TypeScript, Vite, TanStack Query e Cytoscape.js.
+Não use LangChain, LangGraph, Langflow nem frameworks semelhantes de orquestração de
+agentes. O SDK do MCP é permitido como protocolo das portas (ADR 016).
+Cliente de IA só atrás do LlmEngine, de preferência pelo adaptador compatível com OpenAI.
 
 ## Estrutura
 contracts/schemas
@@ -86,7 +98,7 @@ research/map_relations/compose
 eval/gold
 eval/runs
 docs/adr
-apps e packages entram só a partir de B09
+O front (React + TypeScript) entra na F4.1 (ADR 021), com tipos gerados da OpenAPI.
 
 ## Modelo de domínio
 entity: id, projectId, preferredName, kind, description
@@ -181,6 +193,8 @@ Comparar relações depois de normalizar nomes por alias.
 Pronto quando: testes com saídas sintéticas produzem as métricas esperadas.
 
 ### B02b: painel de testes
+Substituído no plano da V1 pelo modo análise da interface (F4.6, ADR 021); não é mais
+bloco separado. O texto abaixo fica como referência das telas.
 Métricas, histórico e comparação entre execuções são do MLflow (B02 §8, ADR 013);
 o painel não repete tabelas de métricas. O painel fica só com as cinco telas de domínio:
 1. leitor da execução, com as evidências destacadas no texto e `locate()`;
@@ -224,5 +238,7 @@ Ao terminar um bloco, relate o que mudou, como testar e o que ficou pendente.
 Não avance para o próximo bloco sem revisão.
 
 ## Fora do escopo agora
-N2 a N5, lentes, spaCy no pipeline (B05), interface, TypeScript, conta, pagamento,
-Google Drive, WebLLM, extensão e scraping.
+Fora da V1 (plano): várias fontes no mesmo projeto e lugares (V2); eventos e linha do
+tempo (V3); busca por sentido; treino de modelo próprio; RDF e SHACL; multiusuário com
+papéis; conversor no navegador; obra protegida em servidor.
+Também fora: conta, pagamento, Google Drive, WebLLM, extensão e scraping.

@@ -34,14 +34,19 @@ Etapas, cada uma registrada em cada relação (princípio 10):
 9. **Gravação** como `Claim` (ADR 014), estado `proposta` ou `verificada`; estado humano
    nunca é tocado.
 
-**Modelo padrão: Mistral**, no plano gratuito da La Plateforme, para elenco, passada única,
-dirigidas e verificação. O id exato do modelo (e se a verificação usa outro) é fixado e
-registrado na F2.3. O acesso é pelo `LlmEngine` (ADR 005), com o adaptador compatível com
-OpenAI previsto no B03 apontado para a API da Mistral; se a compatibilidade não bastar, um
-adaptador próprio atrás do mesmo contrato. Alternativas configuráveis: Anthropic, OpenAI e
-Ollama local. O plano gratuito limita a cerca de 1 requisição por segundo (a conferir na
-F2.3): o executor respeita o limite com o semáforo do ADR 005 e a espera de
-`RateLimited`. Obra protegida segue o ADR 022.
+**Modelo padrão: Mistral** (La Plateforme), para elenco, passada única, dirigidas e
+verificação. O id exato do modelo (e se a verificação usa outro) é fixado e registrado na
+F2.3. O acesso é pelo `LlmEngine` (ADR 005), com o adaptador compatível com OpenAI previsto
+no B03 apontado para a API da Mistral; se a compatibilidade não bastar, um adaptador próprio
+atrás do mesmo contrato. Alternativas configuráveis: Anthropic, OpenAI e Ollama local.
+
+- **Plano gratuito da Mistral** pode usar os dados enviados para treino: serve só para obra
+  de domínio público. **O plano Scale** não usa os dados para treino.
+- **Obra protegida não vai ao Mistral gratuito:** usa Ollama local ou o plano Scale (ADR 022).
+- **Primeira medição (F2.3):** passada única com o Mistral gratuito em *O Alienista*; em *O
+  Processo*, com Ollama local. Cada execução registra o modelo no MLflow.
+- **Limite de requisições:** conferido no painel da Mistral ao criar a conta e gravado na
+  configuração; o executor o respeita com o semáforo do ADR 005 e a espera de `RateLimited`.
 
 **Custo:** antes de rodar, o serviço estima tokens e custo pelo tamanho do texto, nível e
 modelo; depois, registra o real no MLflow (mesmo no plano gratuito, para comparar
@@ -57,11 +62,29 @@ primeira medição (F2.3).
 - **Só janela de coocorrência:** recall limitado à janela e muitos pares sem relação; os
   candidatos por menções no documento inteiro cobrem o mesmo caso com menos perda.
 
+## Níveis e correspondência com os antigos N0 a N5
+
+Os níveis deste ADR substituem a numeração anterior do CLAUDE.md (N0 a N5), que nunca foi
+implementada. Ingestão, elenco e menções rodam sempre e deixam de ser nível. A
+correspondência é aproximada:
+
+| Antigo | Descrição antiga | Agora |
+| --- | --- | --- |
+| N0 | Elenco e menções | Etapas 2 e 3 (elenco e menções), fora da numeração; rodam sempre |
+| N1 | Pares e fatos | **N1**: passada única (baseline) |
+| N2 | Lacunas com memória | **N2**: candidatos (pares não cobertos pela N1, etapa 5) |
+| N3 | Dossiê de um par | **N2**: passadas dirigidas, só com os trechos do par (etapa 6) |
+| N4 | Lentes de extração | Lente: parâmetro que restringe a famílias da ontologia, não nível |
+| N5 | Síntese com relações verificadas | Verificação cega em todo nível (etapa 7); contraprova completa = **N3**. A síntese em dossiê fica fora da V1 |
+
+O CLAUDE.md foi atualizado para esta numeração.
+
 ## Consequências
 
-- Os níveis deste ADR (N1 passada única; N2 candidatos e dirigidas; N3 contraprova
-  completa) **redefinem** a numeração do "Método de extração" do CLAUDE.md (N0 a N5). A
-  reconciliação do CLAUDE.md é decisão do Leon ao aprovar este ADR.
-- O limite de requisições do plano gratuito alonga as execuções; a estimativa de tempo
-  entra no relatório de custo.
+- O limite de requisições do plano gratuito alonga as execuções em *O Alienista*; a
+  estimativa de tempo entra no relatório de custo.
+- A primeira medição usa modelos diferentes nas duas obras (Mistral gratuito e Ollama
+  local); as métricas de *O Processo* não comparam o Mistral, e o portão (ADR 023) olha
+  cada obra com o seu modelo. Se o plano Scale for contratado, *O Processo* pode ser medido
+  também com o Mistral.
 - A troca de modelo é configuração; os resultados por modelo ficam comparáveis no MLflow.

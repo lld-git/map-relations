@@ -1,4 +1,4 @@
-# ADR 022 — Política de conteúdo: obra protegida só local; modelo só sem treino
+# ADR 022 — Política de conteúdo: obra protegida só local; modelo que não treina com os dados
 
 **Data:** 2026-12-16
 **Status:** proposto (plano do projeto V1–V3, tarefa F1.1; aguarda aprovação do Leon)
@@ -19,15 +19,16 @@ para o servidor e para o modelo de linguagem.
 - **Obra protegida só na máquina local:** ingestão, grafo, extração, avaliação e MLflow
   locais. Nenhum texto, canônico, evidência ou gabarito dela vai ao servidor, ao Git ou a
   imagens. O servidor público recebe só projetos `publica` de domínio público.
-- **Modelo de linguagem:** texto de obra protegida só vai a um provedor com o **uso para
-  treino desligado e confirmado** — no plano gratuito da Mistral (padrão do ADR 018), a
-  opção conferida no painel do provedor e a confirmação registrada (data e conta) na
-  configuração local. **Sem essa confirmação, a obra protegida roda só com Ollama local.**
-  Domínio público pode ir a qualquer provedor configurado.
-- **Verificação por código, não por convenção:** o serviço de extração recusa
-  (erro com código estável) um projeto `local` com um motor que não declare, nas
-  `capabilities` do `LlmEngine`, `runs_locally = true` ou o treino desligado confirmado. O
-  `data_policy_note` do contrato do motor passa a carregar essa declaração.
+- **Modelo de linguagem:** texto de obra protegida só vai a motor que **não use os dados
+  para treino**. O plano gratuito da Mistral (padrão do ADR 018 para domínio público) pode
+  usar os dados para treino, então **obra protegida não vai ao Mistral gratuito**: usa
+  **Ollama local** ou o **plano Scale** da Mistral, que não usa os dados para treino.
+  Domínio público pode ir a qualquer provedor configurado, inclusive o Mistral gratuito.
+- **Verificação por código, não por convenção:** o serviço de extração recusa (erro com
+  código estável) um projeto `local` com um motor que não declare, nas `capabilities` do
+  `LlmEngine`, `runs_locally = true` ou que o plano contratado não usa os dados para treino
+  (Scale). O `data_policy_note` do contrato do motor passa a carregar essa declaração; a
+  configuração do Mistral gratuito nunca a declara.
 - **Gabarito** de obra protegida em `data/golden/` (fora do Git); de domínio público em
   `eval/gold/` (versionado). Relatórios com trechos ficam em `eval/reports/` (fora do Git).
 - **Varredura:** gitleaks no CI e teste de que nenhum texto de obra protegida está no Git
@@ -43,10 +44,10 @@ para o servidor e para o modelo de linguagem.
 
 ## Consequências
 
-- Se o provedor mudar os termos ou a opção de treino, a confirmação perde a validade e a
-  obra protegida volta ao Ollama até nova conferência.
-- O plano gratuito da Mistral precisa ter a opção de desligar o treino; se não tiver, a
-  obra protegida usa Ollama local e a comparação entre as duas obras passa a misturar
-  modelos (registrado no MLflow).
+- A primeira medição usa o Mistral gratuito em *O Alienista* e Ollama local em *O
+  Processo* (ADR 018); a comparação entre as obras mistura modelos, registrados no MLflow.
+- Contratar o plano Scale libera o Mistral para *O Processo*, com a declaração no motor.
+- Se a Mistral mudar os termos de algum plano, a declaração do motor é revista antes de
+  qualquer envio de obra protegida.
 - O princípio 6 ("conteúdo do usuário nunca vai ao servidor do produto") continua valendo:
   o servidor só hospeda a demonstração de domínio público.

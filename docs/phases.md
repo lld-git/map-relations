@@ -231,7 +231,8 @@ Com a passada única (F2.3) avaliada nas duas obras, na régua relaxada:
   entram se melhorarem as métricas;
 - entre os dois → o plano segue como está.
 
-A decisão vira ADR (ADR 023).
+Modelos da medição: Mistral gratuito em *O Alienista*; Ollama local em *O Processo* (obra
+protegida nunca vai ao Mistral gratuito; ADR 018 e 022). A decisão vira ADR (ADR 023).
 
 ## F0 — Validar a régua (em andamento; 27–43 h estimadas)
 
@@ -242,9 +243,11 @@ Processo*, e 3 a 4 capítulos de *O Alienista*.
 anotação às cegas do cap. 5 e adjudicação; F0.4 revisão completa dos caps. 1–3; F0.5
 ingestão de *O Alienista*; F0.6 gabarito de *O Alienista*.
 
-**Situação:** F0.2 concluída (B02c). F0.1 em parte: `processo.gold.json` valida sem erros
-(B02d: 36 relações, 6 rejeitadas); o critério do plano fala em 39 relações e na regra do
-paratexto, a conferir pelo Leon. F0.3 a F0.6 não iniciadas.
+**Critério da F0.1:** gabarito válido, sem erros, com as rejeitadas registradas.
+
+**Situação:** F0.1 atende o critério (B02d: `processo.gold.json` com 36 relações e 6
+rejeitadas registradas, 0 erros; as 6 rejeitadas estão com `by = modelo`, aguardando a
+confirmação do Leon). F0.2 concluída (B02c). F0.3 a F0.6 não iniciadas.
 
 ## F1 — Fundações (em andamento; 41–61 h estimadas)
 

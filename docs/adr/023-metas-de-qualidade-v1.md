@@ -36,7 +36,9 @@ avaliação (ADR 012) já tem medidas estrita e relaxada, prova, controle e regi
 - **Portão da primeira medição** (F2.3, passada única nas duas obras): recall relaxado
   abaixo de 0,45 → correferência de pronomes entra na V1 e o plano é reestimado; precisão e
   recall já nas metas → candidatos, dirigidas e verificação viram opcionais; entre os dois
-  → o plano segue. A decisão do portão vira um ADR próprio.
+  → o plano segue. A decisão do portão vira um ADR próprio. Nessa medição, *O Alienista*
+  roda com o Mistral gratuito e *O Processo* com Ollama local (ADR 018 e 022): cada obra é
+  lida com o seu modelo.
 - **Relaxar uma meta** só com decisão registrada em ADR.
 
 ## Alternativas

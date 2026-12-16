@@ -217,7 +217,7 @@ Plano da V1 ([plano-projeto.md](plano-projeto.md), proposto): F0 → primeira me
 - **adr-plano-v1** (F1.1) — branch `adr-plano-v1`, a partir do master com o B02d, sem push.
   ADRs 014 a 024 escritos (contexto, decisão, alternativas, consequências; estado
   **proposto**), com o Mistral como modelo padrão no ADR 018 e, no ADR 022, a regra de obra
-  protegida só com treino desligado e confirmado, senão Ollama local. `docs/plano-projeto.md`
+  protegida (revista na sessão 2, abaixo). `docs/plano-projeto.md`
   versionado; fases F0 a F6 e o portão da primeira medição em `docs/phases.md`. ADRs, plano e
   fases na navegação do `zensical.toml`; `tests/test_docs_nav.py` falha se algum .md de
   docs/adr, docs/blocks ou docs/plans estiver fora dela (vale no `make check`; na imagem do
@@ -225,17 +225,20 @@ Plano da V1 ([plano-projeto.md](plano-projeto.md), proposto): F0 → primeira me
   serviço `app`. Pendência do B02d (evidência com o mesmo id na mesma relação = erro) já
   estava no código; ganhou testes para rejeitadas. 541 testes; `make check` e `make ci`
   verdes. Relatório: [docs/blocks/F1.1.md](blocks/F1.1.md).
+  **Sessão 2 (2026-12-16):** CLAUDE.md reconciliado com o plano (níveis N1–N3 do ADR 018,
+  com a correspondência dos antigos N0–N5 no ADR; interface em TypeScript pelo ADR 021;
+  proibidos LangChain, LangGraph, Langflow e semelhantes, SDK do MCP permitido). Critério da
+  F0.1: "gabarito válido, sem erros, com as rejeitadas registradas" (atendido). KùzuDB
+  arquivado em outubro de 2025 (ADR 015). Mistral gratuito pode treinar com os dados: obra
+  protegida usa Ollama local ou o plano Scale; primeira medição com o Mistral gratuito em
+  *O Alienista* e Ollama local em *O Processo*; limite de requisições conferido no painel ao
+  criar a conta (ADR 018, 022 e 023, plano).
 
 ## Pendências
 
-- **adr-plano-v1 (Leon): aprovar os ADRs 014 a 024** (estado proposto) e, ao aprovar,
-  reconciliar o CLAUDE.md, que contradiz o plano em: níveis do "Método de extração" (N0–N5
-  × N1–N3 do ADR 018); "porte para TypeScript só após o C2", "apps e packages só a partir de
-  B09" e interface/TypeScript "fora do escopo" (ADR 021); "roda quase todo no navegador"
-  (ADR 021); "não adicione framework de agente" (SDK MCP, ADR 016); blocos B03/B05… e
-  checkpoints C1/C1b/C2 × fases F0–F6.
-- **F0.1:** o critério do plano pede 39 relações; o gabarito validado tem 36 relações e 6
-  rejeitadas. Conferir o número e a regra do paratexto.
+- **adr-plano-v1 (Leon): aprovar os ADRs 014 a 024** (todos ainda "proposto": a lista de
+  ADRs a aceitar não veio no pedido da sessão 2). Checkpoints C1/C1b/C2 e blocos B03/B05… ×
+  fases F0–F6 ainda a reconciliar.
 
 - **B02d (Leon): confirmar as 6 rejeitadas com `by = modelo`** em `processo.gold.json`
   (r_5da53d3e756f, r_8914780ac4c4, r_38ecad1f06c5 e as três substituídas na migração:
@@ -311,8 +314,8 @@ Plano da V1 ([plano-projeto.md](plano-projeto.md), proposto): F0 → primeira me
 ## Handoff
 
 **adr-plano-v1 (2026-12-16):** ver o bullet "adr-plano-v1" em Concluído. Falta o Leon revisar
-e aprovar os ADRs 014 a 024 (mudar o status de cada um para "aceito") e decidir a
-reconciliação do CLAUDE.md (ver Pendências). Próximo passo do plano: F0 (régua), depois a
+e aprovar os ADRs 014 a 024 (informar quais passam a "aceito"; nenhum foi marcado). CLAUDE.md
+já reconciliado com o plano (sessão 2). Próximo passo do plano: F0 (régua), depois a
 primeira medição (F2.1 e F2.3). Ao criar .md em docs/adr, blocks ou plans, acrescentar ao
 `zensical.toml`: o `make check` falha se faltar. Como retomar: `make check` verde; `make ci`
 exige `git add` antes.
