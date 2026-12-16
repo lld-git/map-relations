@@ -1,6 +1,7 @@
 # Site da documentação (Zensical). Só local: `make docs` serve em 127.0.0.1:8020.
 # Nada é publicado. O site gerado (site/) está no .gitignore.
-# Novo arquivo em docs/adr, blocks ou plans: acrescentar à navegação abaixo.
+# Novo arquivo em docs/adr, blocks ou plans: acrescentar à navegação abaixo
+# (tests/test_docs_nav.py falha no make check se faltar).
 [project]
 site_name = "Mapa de Relações — documentação"
 site_description = "Documentação do projeto (uso local)"
@@ -9,6 +10,8 @@ site_dir = "site"
 use_directory_urls = true
 nav = [
   { "Status" = "status.md" },
+  { "Plano do projeto (V1 a V3)" = "plano-projeto.md" },
+  { "Fases" = "phases.md" },
   { "Arquitetura" = "architecture.md" },
   { "ADRs" = [
     "adr/001-cves-imagem-base.md",
@@ -24,6 +27,17 @@ nav = [
     "adr/011-ontologia-de-relacoes.md",
     "adr/012-gabarito-e-ancora.md",
     "adr/013-mlflow-atras-de-runtracker.md",
+    "adr/014-grafo-unico-claim-reificado.md",
+    "adr/015-neo4j-atras-de-graphstore.md",
+    "adr/016-modulos-agent-first.md",
+    "adr/017-linguagem-de-filtro.md",
+    "adr/018-pipeline-de-extracao.md",
+    "adr/019-busca-por-termo.md",
+    "adr/020-roteador-de-conversores.md",
+    "adr/021-front-react-e-implantacao.md",
+    "adr/022-politica-de-conteudo.md",
+    "adr/023-metas-de-qualidade-v1.md",
+    "adr/024-fila-de-tarefas-sqlite.md",
   ] },
   { "Blocos" = [
     "blocks/B00.md",
@@ -42,6 +56,7 @@ nav = [
     "blocks/B04d.md",
     "blocks/B04e.md",
     "blocks/B04f.md",
+    "blocks/F1.1.md",
   ] },
   { "Planos" = [
     "plans/B02.md",

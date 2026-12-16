@@ -568,6 +568,29 @@ def test_two_evidences_with_the_same_quote_in_a_relation_is_error() -> None:
     assert any("mesmo id" in e for e in check(g).errors)
 
 
+def test_same_evidence_id_in_a_rejected_relation_is_error_too() -> None:
+    """Pendência do B02d: a regra vale também em `rejected_relations`, e o id depende só
+    da citação (mudar suporte ou polaridade não gera outro id)."""
+    from map_relations.evaluation.gold import evidence_id
+
+    g = gold_with_rejected()
+    rej = g["rejected_relations"][0]
+    twin = copy.deepcopy(rej["evidence"][0])
+    twin.update(support="baixo", polarity="apoia")
+    rej["evidence"].append(twin)
+    errs = [e for e in check(g).errors if "mesmo id" in e]
+    assert errs == [
+        f"relação rejeitada {REJ_H['id']}: duas evidências com o mesmo id "
+        f"{evidence_id(Q_BRUNO)} (mesma citação)"
+    ]
+
+
+def test_different_quotes_in_the_same_relation_have_different_ids() -> None:
+    g = gold_with_rejected()
+    g["relations"][0]["evidence"].append(gev(CANON, Q_BOLSO, "1"))
+    assert not [e for e in check(g).errors if "mesmo id" in e]
+
+
 # ── migração do formato da revisão dos caps. 1–3 (uso único) ──────────────────
 
 

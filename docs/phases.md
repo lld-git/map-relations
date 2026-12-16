@@ -2,7 +2,7 @@
 
 Uma seção por fase e checkpoint: objetivo, métricas, observações e
 aprendizados. Só métricas que existem de verdade; sem números inventados.
-Atualizado em 2026-11-25.
+Atualizado em 2026-12-16 (plano da V1, fases F0 a F6).
 
 ## B00 — Fundação (concluído em 2026-11-05)
 
@@ -211,15 +211,133 @@ fora do Git; `data/` agora fica fora dos dois. A revisão anterior tinha trocado
 `asserted_by` no lugar, mantendo um id que já não batia com a chave: o validador pega, e a
 regra "trocar identidade = rejeitar e criar" evita que se repita.
 
-## Checkpoint C1 — comparativo A/B/C (não iniciado)
+# Plano da V1 — fases F0 a F6
+
+Do [plano do projeto V1–V3](plano-projeto.md) (28/11/2026, revisto em 16/12/2026): sete
+fases, 31 tarefas, entre 244 e 371 horas do Leon (estimativas do plano, não medidas).
+Decisões nos ADRs 014 a 024 (aceitos em 16/12/2026). Cada tarefa vira um bloco com plano,
+execução, revisão e PR, e o bloco leva o id da tarefa (F0.3, F2.1…). A numeração B e os
+checkpoints C deixaram de ser usados; a correspondência está no fim deste arquivo.
+
+**Obra da V1:** *O Processo*, numa edição em domínio público, como demonstração pública e
+teste interno (decisão do Leon em 16/12/2026). *O Alienista* saiu da V1, com F0.5 e F0.6.
+
+**Ordem:** F0 primeiro; logo depois, a primeira medição (F2.1 e F2.3), que roda só com o
+que já existe, sem Neo4j nem API. Depois F1 (F1.4, MCP, só com os contratos da F1.2
+estáveis), o restante da F2 e F3 a F6. F3 depende de F1.6 e F2.7; F4, de F1.3 e F3.1; F5,
+de F4.1.
+
+## Portão da primeira medição (não iniciado)
+
+Com a passada única (F2.3) avaliada em *O Processo*, na régua relaxada:
+
+- recall abaixo de 0,45 → a correferência de pronomes entra na V1 e o plano é reestimado;
+- precisão e recall já nas metas (P ≥ 0,85, R ≥ 0,60) → F2.4 a F2.6 viram opcionais e só
+  entram se melhorarem as métricas;
+- entre os dois → o plano segue como está.
+
+Modelo da medição: Mistral gratuito em *O Processo*, edição em domínio público (ADR 018 e
+022). A decisão vira ADR (ADR 023). Junto com a comparação N1 × N2 reportada no MLflow
+(depois da F2.5), o portão substitui o antigo checkpoint C1.
+
+## F0 — Validar a régua (em andamento; 16–26 h estimadas)
+
+**Objetivo:** gabarito confiável antes do motor: caps. 1–3 e controle do cap. 5 de *O
+Processo*.
+
+**Tarefas:** F0.1 gabarito dos caps. 1–3; F0.2 `gold template` e `gold compare`; F0.3
+anotação às cegas do cap. 5 e adjudicação; F0.4 revisão completa dos caps. 1–3. F0.5 e F0.6
+(*O Alienista*) ficaram fora da V1.
+
+**Critério da F0.1:** gabarito válido, sem erros, com as rejeitadas registradas.
+
+**Situação:** F0.1 atende o critério (B02d: `processo.gold.json` com 36 relações e 6
+rejeitadas registradas, 0 erros; as 6 rejeitadas estão com `by = modelo`, aguardando a
+confirmação do Leon). F0.2 concluída (B02c). F0.3 e F0.4 não iniciadas.
+
+## F1 — Fundações (em andamento; 41–61 h estimadas)
+
+**Objetivo:** camada de serviços com contratos, portas CLI/REST/MCP, fila de tarefas e
+`GraphStore` com Neo4j.
+
+**Tarefas:** F1.1 ADRs 014 a 024; F1.2 camada de serviços; F1.3 API REST e tipos
+TypeScript; F1.4 servidor MCP; F1.5 fila em SQLite; F1.6 `GraphStore` e Neo4j.
+
+**Situação:** F1.1 concluída na branch `adr-plano-v1`: os onze ADRs aceitos em 16/12/2026
+e no site de documentação. F1.2 a F1.6 não iniciadas.
+
+## F2 — Motor de extração (não iniciada; 88–132 h estimadas)
+
+**Objetivo:** elenco, menções, passada única (baseline N1, Mistral), candidatos, passadas
+dirigidas (N2), verificador cego, gravação no grafo e rodadas de ajuste até as metas.
+
+**Tarefas:** F2.1 elenco; F2.2 menções e busca; F2.3 passada única e portão; F2.4
+candidatos; F2.5 dirigidas; F2.6 verificador cego; F2.7 gravação e revisão (backend); F2.8
+ajuste até P ≥ 0,85 e R ≥ 0,60.
+
+## F3 — Consulta e exportação (não iniciada; 20–32 h estimadas)
+
+**Tarefas:** F3.1 linguagem de filtro → Cypher; F3.2 exportação JSON, CSV, GraphML e
+Markdown; F3.3 ferramentas MCP completas.
+
+## F4 — Interface (não iniciada; 57–84 h estimadas)
+
+**Tarefas:** F4.1 esqueleto React + TypeScript + Vite; F4.2 grafo com Cytoscape; F4.3 leitor
+com a prova; F4.4 busca; F4.5 revisão humana; F4.6 modo análise (substitui o antigo B02b).
+
+## F5 — Implantação (não iniciada; 18–30 h estimadas)
+
+**Tarefas:** F5.1 servidor Oracle, memória do Neo4j e backup; F5.2 Cloudflare Pages,
+Tunnel e Access, deploy pelo CI; F5.3 carga de *O Processo* e testes de fumaça.
+
+## F6 — Aceite da V1 (não iniciada; 4–6 h estimadas)
+
+**Tarefas:** F6.1 conferência dos critérios de aceite do plano, relatório final e tag v1.0.
+
+# Correspondência com o plano anterior
+
+Os checkpoints e os blocos ainda não feitos do plano anterior (`docs/mapa_rel_v1-5.md`)
+foram substituídos pelas fases F0 a F6 em 16/12/2026. A partir daqui, só a numeração F é
+usada. Os blocos B já concluídos (B00 a B02d, acima) mantêm o nome no histórico.
+
+| Antigo | Entrega no plano anterior | Substituído por |
+| --- | --- | --- |
+| C1 | Comparativo A/B/C: regras × LLM × híbrido | Portão da primeira medição (F2.3) e comparação N1 × N2 reportada no MLflow (F2.5); regras × LLM × híbrido como portão: fora da V1 |
+| C1b | Teste por níveis: N2 a N5 medidos, 5 achados | Ganho de cada etapa sobre a N1 medido em F2.5 e F2.6, ajuste em F2.8; achados: fora da V1 |
+| C2 | Dossiê e teste de percepção | Fora da V1 |
+| B02b | Painel de testes | F4.6 (modo análise) |
+| B03 | Adaptador compatível com OpenAI e tarefas com prompt versionado | F2.3 (adaptador da Mistral, passada única); tarefa de elenco em F2.1 |
+| B04 (resto) | Leitura de TXT e EPUB; `url_loader` no contrato | F1.2 (serviço de ingestão, RF-02, roteador do ADR 020); `url_loader` (página da web): V2 |
+| B04b | DoclingParser, filtro de PDF e texto canônico | Feito em grande parte no B04c a B04f; o restante (Docling atrás do roteador, ADR 020) em F1.2 |
+| B05 | Pipeline com spaCy e regras: N0, N1 e prova | F2.1 (elenco), F2.2 (menções), F2.3 (N1) |
+| B06 | Comparativo A/B/C e híbrido | Ver C1 |
+| B07 | Verificador cego, N2 e resolução de nomes | F2.4 e F2.5 (N2), F2.6 (verificador); fusão de nomes no elenco, F2.1 |
+| B08 | N3, N4, N5, cinco lentes, análise e achados | N3 (contraprova completa) em F2.6; lente como parâmetro (ADR 018), sem tarefa própria; cinco lentes e achados: fora da V1 |
+| B09 | Dossiê com dados fixos e teste de percepção | Fora da V1 |
+| B10 | Achados, Pessoas e Leitor | F4.2 (pessoas e grafo), F4.3 (leitor); achados: fora da V1 |
+| B11 | Mapa, lentes e linha do tempo | F4.2 (grafo e filtros por família); linha do tempo: V3 |
+| B12 | Relações, Caminho, Notas, Ganchos e Aprofundar | F4.5 (revisão das relações); caminho: V3; notas, ganchos e aprofundar: fora da V1 |
+| B13 | Porte para TypeScript, NER ONNX, Workers, SQLite OPFS | Fora da V1 (o motor fica em Python no servidor, ADR 021; conversor no navegador é opcional na V2) |
+| B14 | Conexões: PKCE, chave, arquivo e Drive | Fora da V1 |
+| B15 | WebLLM experimental | Fora da V1 |
+| B16 | Exportação e importação | F3.2 (exportação); importação: fora da V1 |
+| B17 | Conta, licença e assinatura | Fora da V1 |
+| B18 | Início, termos, telemetria e segurança | Segurança do servidor em F5.2 (Tunnel e Access); o resto: fora da V1 |
+| B19 | Beta fechado e lançamento | F6.1 (aceite da V1, tag v1.0); beta e lançamento: fora da V1 |
+
+## Checkpoints do plano anterior (substituídos)
+
+> **Substituído em 16/12/2026** pela tabela acima. O texto abaixo fica como registro.
+
+## Checkpoint C1 — comparativo A/B/C (substituído)
 
 Fecha com o relatório do B06: regras vs. LLM vs. híbrido contra o gabarito.
 
-## Checkpoint C1b — teste por níveis (não iniciado)
+## Checkpoint C1b — teste por níveis (substituído)
 
 Fecha com o B08: N2 a N5 medidos, 5 achados com provas.
 
-## Checkpoint C2 — dossiê e percepção (não iniciado)
+## Checkpoint C2 — dossiê e percepção (substituído)
 
 Fecha com o B09: dossiê com dados fixos e teste de percepção. Só depois dele
 começa o porte para TypeScript (B10+).

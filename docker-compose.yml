@@ -21,6 +21,8 @@ services:
       - ./uv.lock:/app/uv.lock
       # lidos por tests/test_ci_sync.py (make ci × ci.yml)
       - ./Makefile:/app/Makefile:ro
+      # lido por tests/test_docs_nav.py (navegação do site × docs/)
+      - ./zensical.toml:/app/zensical.toml:ro
       - ./.github:/app/.github:ro
       # lidos por tests/test_mlflow_config.py (porta, volume e Git ignorados)
       - ./docker-compose.yml:/app/docker-compose.yml:ro
