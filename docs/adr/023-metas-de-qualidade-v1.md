@@ -1,7 +1,7 @@
 # ADR 023 — Metas de qualidade da V1 e validação da régua antes do sistema
 
 **Data:** 2026-12-16
-**Status:** proposto (plano do projeto V1–V3, tarefa F1.1; aguarda aprovação do Leon)
+**Status:** aceito em 2026-12-16 (plano do projeto V1–V3, tarefa F1.1; aprovado pelo Leon)
 
 ## Contexto
 
@@ -13,8 +13,8 @@ avaliação (ADR 012) já tem medidas estrita e relaxada, prova, controle e regi
 
 ## Decisão
 
-- **Metas de aceite da V1**, nas duas obras (*O Processo*, caps. 1, 2, 3 e 5; *O Alienista*,
-  3 a 4 capítulos):
+- **Metas de aceite da V1**, em *O Processo*, caps. 1, 2, 3 e 5 (única obra da V1 desde
+  2026-12-16; *O Alienista* saiu):
 
   | Medida | Meta |
   | --- | --- |
@@ -33,12 +33,12 @@ avaliação (ADR 012) já tem medidas estrita e relaxada, prova, controle e regi
   caps. 1–3 são revistos por completo antes de qualquer meta valer.
 - **Amostra pequena:** todo relatório traz os números absolutos (TP, FP, FN) ao lado das
   taxas, e o aceite não é declarado quando a diferença para a meta é menor que uma relação.
-- **Portão da primeira medição** (F2.3, passada única nas duas obras): recall relaxado
-  abaixo de 0,45 → correferência de pronomes entra na V1 e o plano é reestimado; precisão e
-  recall já nas metas → candidatos, dirigidas e verificação viram opcionais; entre os dois
-  → o plano segue. A decisão do portão vira um ADR próprio. Nessa medição, *O Alienista*
-  roda com o Mistral gratuito e *O Processo* com Ollama local (ADR 018 e 022): cada obra é
-  lida com o seu modelo.
+- **Portão da primeira medição** (F2.3, passada única em *O Processo* com o Mistral
+  gratuito; ADR 018): recall relaxado abaixo de 0,45 → correferência de pronomes entra na V1
+  e o plano é reestimado; precisão e recall já nas metas → candidatos, dirigidas e
+  verificação viram opcionais; entre os dois → o plano segue. A decisão do portão vira um
+  ADR próprio. O antigo checkpoint C1 passa a ser este portão mais a comparação N1 × N2
+  reportada no MLflow, depois da F2.5 (`docs/phases.md`).
 - **Relaxar uma meta** só com decisão registrada em ADR.
 
 ## Alternativas
@@ -51,7 +51,7 @@ avaliação (ADR 012) já tem medidas estrita e relaxada, prova, controle e regi
 ## Consequências
 
 - A F0 (régua) vem antes do motor; o motor não é ajustado contra um gabarito não validado.
-- Com algumas dezenas de relações por obra, uma relação muda a precisão em vários pontos;
+- Com algumas dezenas de relações no gabarito, uma relação muda a precisão em vários pontos;
   a regra de "menos de uma relação" evita aceite por ruído.
 - As metas valem para a régua relaxada do ADR 012 e para os gabaritos listados; gabarito
   novo exige revalidar a régua.

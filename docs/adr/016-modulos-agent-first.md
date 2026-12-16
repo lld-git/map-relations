@@ -1,7 +1,7 @@
 # ADR 016 — Módulos agent-first: serviço com contrato e portas finas
 
 **Data:** 2026-12-16
-**Status:** proposto (plano do projeto V1–V3, tarefa F1.1; aguarda aprovação do Leon)
+**Status:** aceito em 2026-12-16 (plano do projeto V1–V3, tarefa F1.1; aprovado pelo Leon)
 
 ## Contexto
 
@@ -25,7 +25,7 @@ lógica própria, as três divergem e o agente passa a depender de detalhes da i
 - **Tipos do TypeScript gerados da OpenAPI** (F1.3), nunca escritos à mão.
 - **Fronteira de reutilização:** `ingest` e `graphstore` não importam nada do domínio de
   relações e podem virar pacotes próprios.
-- **Avaliação fica só na CLI local** (o gabarito cita obra protegida; ADR 022).
+- **Avaliação fica só na CLI local** (o gabarito pode citar obra protegida, e o modo análise é só local; ADR 021 e 022).
 
 ## Alternativas
 

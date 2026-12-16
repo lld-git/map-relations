@@ -28,7 +28,7 @@ O Mapa de Relações transforma documentos em um **grafo navegável de conhecime
 
 ## Escopo da V1
 
-A V1 está pronta quando uma obra inteira vira um grafo de pessoas navegável, com prova em cada relação, precisão de pelo menos 85% e recall de pelo menos 60% contra o gabarito, publicado na internet com *O Alienista* e operável por agente.
+A V1 está pronta quando uma obra inteira vira um grafo de pessoas navegável, com prova em cada relação, precisão de pelo menos 85% e recall de pelo menos 60% contra o gabarito, publicado na internet com *O Processo* e operável por agente.
 
 | Entra na V1 | Fica fora da V1 |
 | --- | --- |
@@ -45,7 +45,7 @@ A V1 está pronta quando uma obra inteira vira um grafo de pessoas navegável, c
 | Servidor na Oracle e interface no Cloudflare, só com obra de domínio público | Obra protegida em servidor |
 | Avaliação com gabarito, MLflow e metas de qualidade | Comparação sistemática com prompt simples como portão (é medida, não bloqueia) |
 
-**Obras da V1:** *O Alienista*, de Machado de Assis, como demonstração pública; *O Processo*, de Kafka, como teste interno, só local.
+**Obra da V1:** *O Processo*, de Kafka, numa edição em domínio público, como demonstração pública e teste interno. Revisão de 16/12/2026 (decisão do Leon): antes, *O Alienista* era a demonstração pública e *O Processo* o teste interno, só local; *O Alienista* saiu da V1.
 
 ## Estado atual
 
@@ -271,11 +271,11 @@ O modelo lê a obra uma vez para montar o elenco e uma primeira lista de relaç�
 
 ## Qualidade e metas
 
-A V1 é aceita com precisão de pelo menos 0,85 e recall de pelo menos 0,60 nas relações, medidos pela régua relaxada, nas duas obras. As demais metas protegem a prova, o elenco e o custo.
+A V1 é aceita com precisão de pelo menos 0,85 e recall de pelo menos 0,60 nas relações, medidos pela régua relaxada, em *O Processo*. As demais metas protegem a prova, o elenco e o custo.
 
 | Medida | Meta da V1 | Onde |
 | --- | --- | --- |
-| Precisão das relações (relaxada) | ≥ 0,85 | Gabaritos de *O Processo* (caps. 1, 2, 3, 5) e de *O Alienista* |
+| Precisão das relações (relaxada) | ≥ 0,85 | Gabarito de *O Processo* (caps. 1, 2, 3, 5) |
 | Recall das relações (relaxada) | ≥ 0,60 | Idem |
 | Precisão estrita (com quem afirma) | Reportada, sem meta | Idem |
 | Prova correta nos acertos | ≥ 0,90 | Evidência do sistema sobrepõe uma do gabarito |
@@ -292,13 +292,12 @@ A V1 é aceita com precisão de pelo menos 0,85 e recall de pelo menos 0,60 nas 
 
 | Obra | Capítulos | Origem | Onde fica |
 | --- | --- | --- | --- |
-| *O Processo* | 1, 2, 3 | Modelo, revisado pelo Leon | data/golden/, fora do Git |
-| *O Processo* | 5 | Humano às cegas + modelo, adjudicado | data/golden/, fora do Git |
-| *O Alienista* | 3 a 4 capítulos a escolher | Modelo, revisado pelo Leon | eval/gold/, versionado (domínio público) |
+| *O Processo* | 1, 2, 3 | Modelo, revisado pelo Leon | data/golden/ (domínio público: pode ir para eval/gold/, a decidir pelo Leon) |
+| *O Processo* | 5 | Humano às cegas + modelo, adjudicado | Idem |
 
 **Análise de erros:** o relatório da avaliação e o modo análise da interface mostram, por par, acertos exatos, acertos no tipo pai, falsos positivos e falsos negativos. Cada rodada de ajuste do motor cita no relatório do bloco o que mudou e o efeito nas métricas.
 
-**Amostra pequena:** com 3 a 4 capítulos por obra, o gabarito tem algumas dezenas de relações, e uma relação muda a precisão em vários pontos. Todo relatório traz os números absolutos (acertos, falsos positivos, falsos negativos) ao lado das taxas, e o aceite não é declarado quando a diferença para a meta é menor que uma relação.
+**Amostra pequena:** com 4 capítulos, o gabarito tem algumas dezenas de relações, e uma relação muda a precisão em vários pontos. Todo relatório traz os números absolutos (acertos, falsos positivos, falsos negativos) ao lado das taxas, e o aceite não é declarado quando a diferença para a meta é menor que uma relação.
 
 ## ADRs
 
@@ -337,15 +336,15 @@ Dez decisões já estão registradas; onze decisões desta revisão do plano vir
 
 ## Plano de desenvolvimento da V1
 
-Sete fases, 33 tarefas, entre 255 e 388 horas de trabalho do Leon, incluindo planejamento, revisão e anotação. A 15 a 20 horas por semana, são de 13 a 26 semanas. As estimativas são minhas, não padrão de mercado; a cota semanal do Claude Code pode alongar o calendário. Com o retrabalho de ajuste do motor, o limite superior é o mais provável.
+Sete fases, 31 tarefas, entre 244 e 371 horas de trabalho do Leon, incluindo planejamento, revisão e anotação. A 15 a 20 horas por semana, são de 13 a 25 semanas. (Revisão de 16/12/2026: F0.5 e F0.6 saíram com *O Alienista*; antes, 33 tarefas e 255 a 388 horas.) As estimativas são minhas, não padrão de mercado; a cota semanal do Claude Code pode alongar o calendário. Com o retrabalho de ajuste do motor, o limite superior é o mais provável.
 
 **Premissas das estimativas:** cada tarefa de código passa pelo fluxo plano (Opus) → execução (Sonnet) → revisão (Opus) → PR; as horas contam o seu tempo de leitura, decisão, teste manual e anotação, não o tempo de máquina.
 
 **Ordem:** F0 primeiro; logo depois, a primeira medição (F2.1 e F2.3), que roda só com o que já existe, sem Neo4j nem API. Depois F1, com F1.4 (MCP) só quando os contratos da F1.2 estiverem estáveis; então o restante da F2, e F3 a F6. F3 depende de F1.6 e F2.7; F4, de F1.3 e F3.1; F5, de F4.1.
 
-**Portão da primeira medição:** com a passada única avaliada nas duas obras, (a) recall relaxado abaixo de 0,45 → a correferência de pronomes entra na V1 e o plano é reestimado; (b) precisão e recall já nas metas → F2.4 a F2.6 viram opcionais e só entram se melhorarem as métricas; (c) entre os dois → o plano segue como está. A decisão vira ADR.
+**Portão da primeira medição:** com a passada única avaliada em *O Processo*, (a) recall relaxado abaixo de 0,45 → a correferência de pronomes entra na V1 e o plano é reestimado; (b) precisão e recall já nas metas → F2.4 a F2.6 viram opcionais e só entram se melhorarem as métricas; (c) entre os dois → o plano segue como está. A decisão vira ADR.
 
-### F0 — Validar a régua (27 a 43 h)
+### F0 — Validar a régua (16 a 26 h)
 
 | Id | Tarefa | Horas | Critério de aceite |
 | --- | --- | --- | --- |
@@ -353,8 +352,8 @@ Sete fases, 33 tarefas, entre 255 e 388 horas de trabalho do Leon, incluindo pla
 | F0.2 | Bloco do controle (§9 do B02): `gold template` e `gold compare` | 4–6 | Testes sintéticos; relatório de comparação estrito e relaxado |
 | F0.3 | Anotação às cegas do cap. 5 e adjudicação com a do modelo | 4–6 | Concordância registrada no relatório; decisão sobre revisão dos caps. 1 a 3 |
 | F0.4 | Revisão completa dos caps. 1 a 3 (provas extras, `modelo_revisado`) | 6–10 | Todas as relações com origem revisada ou removidas |
-| F0.5 | Ingestão de *O Alienista* e revisão do documento.md | 3–5 | Canônico revisado; capítulos detectados; paratexto removido |
-| F0.6 | Gabarito de *O Alienista* (3 a 4 capítulos), modelo + revisão | 8–12 | `gold-validate` sem erros; versionado em eval/gold/ |
+| F0.5 | ~~Ingestão de *O Alienista* e revisão do documento.md~~ | — | Fora da V1 (16/12/2026: *O Alienista* saiu) |
+| F0.6 | ~~Gabarito de *O Alienista* (3 a 4 capítulos), modelo + revisão~~ | — | Fora da V1 (16/12/2026: *O Alienista* saiu) |
 
 ### F1 — Fundações (41 a 61 h)
 
@@ -373,12 +372,12 @@ Sete fases, 33 tarefas, entre 255 e 388 horas de trabalho do Leon, incluindo pla
 | --- | --- | --- | --- |
 | F2.1 | Elenco: passada do modelo + spaCy + revisão humana | 10–14 | Recall do elenco ≥ 0,90 nos gabaritos |
 | F2.2 | Índice de menções e busca textual em português | 8–12 | Menções gravadas no grafo; busca devolve trechos e pessoas |
-| F2.3 | Passada única (baseline N1) com Mistral, prompt versionado, RunFile, avaliação no MLflow | 8–12 | Execução avaliada nas duas obras; métricas no MLflow; modelos padrão da passada e da verificação registrados; decisão do portão tomada |
+| F2.3 | Passada única (baseline N1) com Mistral, prompt versionado, RunFile, avaliação no MLflow | 8–12 | Execução avaliada em *O Processo*; métricas no MLflow; modelos padrão da passada e da verificação registrados; decisão do portão tomada |
 | F2.4 | Candidatos por menções no documento inteiro | 10–14 | Recall de pares candidatos ≥ 0,90 contra os pares do gabarito |
 | F2.5 | Passadas dirigidas (N2) com a ontologia no prompt | 14–20 | JSON válido ≥ 0,98; ganho de recall sobre N1 medido |
 | F2.6 | Verificador cego com busca de contraprova | 12–16 | Precisão sobe sem perder mais de 5 pontos de recall; caso da mentira do Franz tratado |
 | F2.7 | Gravação no grafo, estados e revisão humana (backend) | 8–12 | Reprocessar não altera estado humano; aresta projetada coerente |
-| F2.8 | Rodadas de ajuste até as metas | 18–32 | P ≥ 0,85 e R ≥ 0,60 (relaxada) nas duas obras |
+| F2.8 | Rodadas de ajuste até as metas | 18–32 | P ≥ 0,85 e R ≥ 0,60 (relaxada) em *O Processo* |
 
 ### F3 — Consulta e exportação (20 a 32 h)
 
@@ -405,7 +404,7 @@ Sete fases, 33 tarefas, entre 255 e 388 horas de trabalho do Leon, incluindo pla
 | --- | --- | --- | --- |
 | F5.1 | Servidor Oracle: Docker Compose de produção, memória do Neo4j, backup diário | 8–12 | Reinício sem perda; restauração de backup testada |
 | F5.2 | Cloudflare Pages, Tunnel e Access; deploy pelo CI | 6–10 | Nenhuma porta aberta; deploy a cada merge no master |
-| F5.3 | Carga de *O Alienista*, testes de fumaça, logs | 4–8 | Demo pública navegável; nenhum dado de obra protegida no servidor |
+| F5.3 | Carga de *O Processo*, testes de fumaça, logs | 4–8 | Demo pública navegável; nenhum dado de obra protegida no servidor |
 
 ### F6 — Aceite da V1 (4 a 6 h)
 
@@ -419,7 +418,7 @@ A V1 é aceita quando todos os itens abaixo estiverem marcados e registrados no 
 
 **Produto**
 
-- [ ] *O Alienista* navegável na internet: escolher pessoa, ver vizinhança, filtrar por tipo, família, classe, estado e capítulo.
+- [ ] *O Processo* navegável na internet: escolher pessoa, ver vizinhança, filtrar por tipo, família, classe, estado e capítulo.
 - [ ] Toda relação exibida abre a prova no texto, com capítulo e contexto.
 - [ ] Busca por termo devolve trechos e pessoas que aparecem junto.
 - [ ] Revisão humana grava decisões que sobrevivem a reprocessamento.
@@ -427,7 +426,7 @@ A V1 é aceita quando todos os itens abaixo estiverem marcados e registrados no 
 
 **Qualidade**
 
-- [ ] Precisão ≥ 0,85 e recall ≥ 0,60 (relaxada) em *O Processo* e em *O Alienista*.
+- [ ] Precisão ≥ 0,85 e recall ≥ 0,60 (relaxada) em *O Processo*.
 - [ ] Prova correta em ≥ 0,90 dos acertos; recall do elenco ≥ 0,90.
 - [ ] Comparação com a passada única registrada no MLflow.
 - [ ] Régua validada: relatório do controle do capítulo 5 com a decisão tomada.

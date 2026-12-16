@@ -1,13 +1,15 @@
 # ADR 022 — Política de conteúdo: obra protegida só local; modelo que não treina com os dados
 
 **Data:** 2026-12-16
-**Status:** proposto (plano do projeto V1–V3, tarefa F1.1; aguarda aprovação do Leon)
+**Status:** aceito em 2026-12-16 (plano do projeto V1–V3, tarefa F1.1; aprovado pelo Leon)
 
 ## Contexto
 
-A V1 usa duas obras: *O Alienista* (domínio público, demonstração na internet) e *O
-Processo* (teste interno, numa edição protegida que fica em `data/raw/`). O texto da obra e
-o gabarito que a cita não podem vazar: nem para o Git, nem para imagens Docker, nem para o
+A V1 usa uma obra: *O Processo*, de Kafka, numa edição em domínio público, como
+demonstração na internet e como teste interno (decisão do Leon em 2026-12-16; antes, *O
+Alienista* era a demonstração e *O Processo* era tratado como edição protegida, só local).
+Obras protegidas continuam possíveis em projetos futuros e de usuários: o texto delas e o
+gabarito que as cita não podem vazar, nem para o Git, nem para imagens Docker, nem para o
 servidor público, nem para um provedor de modelo que treine com os dados. Hoje isso é
 garantido por convenção, `.gitignore`, `.dockerignore` e testes de pastas; falta a regra
 para o servidor e para o modelo de linguagem.
@@ -31,6 +33,7 @@ para o servidor e para o modelo de linguagem.
   configuração do Mistral gratuito nunca a declara.
 - **Gabarito** de obra protegida em `data/golden/` (fora do Git); de domínio público em
   `eval/gold/` (versionado). Relatórios com trechos ficam em `eval/reports/` (fora do Git).
+  O `processo.gold.json` continua em `data/golden/` até o Leon decidir versioná-lo.
 - **Varredura:** gitleaks no CI e teste de que nenhum texto de obra protegida está no Git
   ou nas imagens (critério de aceite da V1).
 
@@ -44,9 +47,9 @@ para o servidor e para o modelo de linguagem.
 
 ## Consequências
 
-- A primeira medição usa o Mistral gratuito em *O Alienista* e Ollama local em *O
-  Processo* (ADR 018); a comparação entre as obras mistura modelos, registrados no MLflow.
-- Contratar o plano Scale libera o Mistral para *O Processo*, com a declaração no motor.
+- Como a edição de *O Processo* é de domínio público, a primeira medição usa o Mistral
+  gratuito nela (ADR 018), e o projeto dela é `publica`.
+- Contratar o plano Scale libera o Mistral para obras protegidas, com a declaração no motor.
 - Se a Mistral mudar os termos de algum plano, a declaração do motor é revista antes de
   qualquer envio de obra protegida.
 - O princípio 6 ("conteúdo do usuário nunca vai ao servidor do produto") continua valendo:

@@ -1,11 +1,11 @@
 # ADR 021 — Front em React no Cloudflare Pages; back em Docker na Oracle via Tunnel
 
 **Data:** 2026-12-16
-**Status:** proposto (plano do projeto V1–V3, tarefa F1.1; aguarda aprovação do Leon)
+**Status:** aceito em 2026-12-16 (plano do projeto V1–V3, tarefa F1.1; aprovado pelo Leon)
 
 ## Contexto
 
-A V1 é aceita com *O Alienista* navegável na internet (grafo, vizinhança, filtros, prova no
+A V1 é aceita com *O Processo* (edição em domínio público) navegável na internet (grafo, vizinhança, filtros, prova no
 texto, busca, revisão e exportação), com custo fixo zero (RNF-07) e nenhuma porta aberta no
 servidor (RNF-08). O back (serviços, API, Neo4j, fila) roda em Docker (princípio 13).
 
@@ -32,8 +32,8 @@ servidor (RNF-08). O back (serviços, API, Neo4j, fila) roda em Docker (princíp
 
 - Capacidade da Oracle Always Free pode faltar: criar a instância cedo; plano B é rodar
   local com Tunnel durante a demo (risco do plano).
-- Este ADR muda premissas do CLAUDE.md, que hoje diz que o produto "roda quase todo no
-  navegador", que interface e TypeScript estão fora do escopo e que "apps e packages entram
-  só a partir de B09". A atualização do CLAUDE.md é decisão do Leon ao aprovar o ADR.
+- Este ADR mudou premissas do CLAUDE.md (produto "quase todo no navegador", interface e
+  TypeScript fora do escopo, apps só a partir do antigo B09); o CLAUDE.md foi atualizado na
+  sessão 2 da F1.1.
 - O front nunca recebe texto de obra protegida: só o servidor público, que só tem domínio
   público (ADR 022).

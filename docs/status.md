@@ -1,10 +1,11 @@
-# Status — atualizado em 2026-12-16 (branch adr-plano-v1: ADRs 014 a 024 propostos, plano da V1 versionado)
+# Status — atualizado em 2026-12-16 (branch adr-plano-v1: F1.1 concluída, ADRs 014 a 024 aceitos)
 
-Ordem dos blocos: B04 foi antecipado antes do B02 (decisão do Leon em
-2026-11-11), porque os offsets do gabarito referenciam o texto canônico.
-Ordem atual: B00 → B00b → B01 → **B04** → B02 → B02b → B03 → B04 (TXT/EPUB) → B04b → B05…
-Plano da V1 ([plano-projeto.md](plano-projeto.md), proposto): F0 → primeira medição (F2.1, F2.3)
-→ F1 → resto da F2 → F3 a F6; fases em [phases.md](phases.md).
+Plano da V1 ([plano-projeto.md](plano-projeto.md)): F0 → primeira medição (F2.1, F2.3) → F1 →
+resto da F2 → F3 a F6; fases e situação em [phases.md](phases.md). Daqui em diante só a
+numeração F: cada tarefa (F0.3, F2.1…) é um bloco. Os blocos B e checkpoints C antigos estão
+mapeados para as tarefas F no fim do `phases.md`; os já concluídos mantêm o nome abaixo, como
+histórico. Obra da V1: *O Processo*, edição em domínio público, demonstração pública e teste
+interno (*O Alienista* saiu da V1 em 2026-12-16).
 
 ## Concluído
 
@@ -233,58 +234,54 @@ Plano da V1 ([plano-projeto.md](plano-projeto.md), proposto): F0 → primeira me
   protegida usa Ollama local ou o plano Scale; primeira medição com o Mistral gratuito em
   *O Alienista* e Ollama local em *O Processo*; limite de requisições conferido no painel ao
   criar a conta (ADR 018, 022 e 023, plano).
+  **Sessão 3 (2026-12-16), F1.1 concluída:** ADRs 014 a 024 **aceitos**. *O Processo*, numa
+  edição em domínio público, passa a ser demonstração pública e teste interno; *O Alienista*
+  sai da V1 (F0.5 e F0.6 fora; plano com 31 tarefas e 244 a 371 h); primeira medição com o
+  Mistral gratuito em *O Processo* (ADR 018, 021, 022, 023, plano, `architecture.md`).
+  `phases.md` com a tabela de correspondência: C1 → portão da F2.3 + comparação N1 × N2 no
+  MLflow (F2.5); C1b → F2.5, F2.6 e F2.8; C2 e B09, B13 a B15, B17 → fora da V1; demais blocos
+  apontam para a tarefa F; texto antigo marcado como substituído. CLAUDE.md e este arquivo
+  passam a usar só a numeração F.
 
 ## Pendências
 
-- **adr-plano-v1 (Leon): aprovar os ADRs 014 a 024** (todos ainda "proposto": a lista de
-  ADRs a aceitar não veio no pedido da sessão 2). Checkpoints C1/C1b/C2 e blocos B03/B05… ×
-  fases F0–F6 ainda a reconciliar.
+Nomeadas pela tarefa F (correspondência no fim do `phases.md`):
 
-- **B02d (Leon): confirmar as 6 rejeitadas com `by = modelo`** em `processo.gold.json`
+- **F0.1 (Leon): confirmar as 6 rejeitadas com `by = modelo`** em `processo.gold.json`
   (r_5da53d3e756f, r_8914780ac4c4, r_38ecad1f06c5 e as três substituídas na migração:
   r_fe9d16c2265e → r_c4153add951c, r_538dcbd2e453 → r_1642d9961603,
   r_ac215fc90207 → r_de1f5167f615), trocando `by` para `humano` e registrando no log; e
   rever r_3c8a554c061e (`provas_em_conjunto = suficiente` com soma 3 < corte 4).
 
-- **B04d: `classify_titles`/`classify_headings` não unificados.** Tentei
-  nesta sessão (passar a variante da mensagem como parâmetro, preservando
-  as mensagens literalmente) e não é viável só com isso: os dois sinais
-  fracos de título são de natureza diferente — `classify_titles` lê
-  `LayoutItem.label is LayoutLabel.titulo` (sinal estrutural do conversor)
-  e promove um título fraco adjacente a um forte para `subtitulo`;
-  `classify_headings` lê uma heurística de texto (linha toda em maiúsculas)
-  e não tem o conceito de subtítulo. Unificar de verdade exigiria também
-  decidir se o pdf_loader passa a ter subtítulo (mudança de comportamento,
-  não só de código) e marcar `LayoutLabel.titulo` nas linhas em maiúsculas
-  do pdf_loader antes do `join_crossing_items` (hoje elas chegam como
-  `texto`). Fica para outro bloco, com decisão do Leon sobre o subtítulo.
-- **b02c-controle licença do MinerU não confirmada no `LICENSE` do repositório**
-  porque **o repositório não tem esse arquivo** — não há remoto no GitHub
-  ainda (ver pendência abaixo). A licença real (lida do pacote, ADR 010) é
-  Apache 2.0 + termos adicionais do MinerU Team (uso comercial livre até
-  100M MAU/USD 20M de receita mensal; atribuição obrigatória se expuser
-  parsing via MinerU a terceiros). Decisão de criar o `LICENSE` e escolher
-  os termos do projeto é do Leon.
+- **F0.3:** controle do cap. 5. `gold template` e `gold compare` prontos (F0.2); faltam a
+  anotação do modelo, a anotação às cegas do Leon e a adjudicação.
+- **F0 (Leon):** decidir se o `processo.gold.json` vai para `eval/gold/` (versionado), agora
+  que a edição de *O Processo* é de domínio público; até lá, fica em `data/golden/`.
+- **F1.2 (ingestão):** leitura de TXT e EPUB; Docling atrás do roteador (ADR 020). O
+  `url_loader` (página da web) fica para a V2; hoje é o único candidato real em
+  `codigo_morto.txt`.
+- **F1.2:** `classify_titles`/`classify_headings` não unificados. Os dois sinais fracos de
+  título são de natureza diferente — `classify_titles` lê `LayoutItem.label is
+  LayoutLabel.titulo` (sinal estrutural do conversor) e promove um título fraco adjacente a
+  um forte para `subtitulo`; `classify_headings` lê uma heurística de texto (linha toda em
+  maiúsculas) e não tem o conceito de subtítulo. Unificar exige decidir se o pdf_loader passa
+  a ter subtítulo (mudança de comportamento) e marcar `LayoutLabel.titulo` nas linhas em
+  maiúsculas do pdf_loader antes do `join_crossing_items`. Decisão do Leon sobre o subtítulo.
+- **F2 (primeira tarefa):** tornar públicas, num módulo `matching`, as funções de alinhamento
+  usadas por `eval` e `gold compare` (meia hora).
+- **F2.3:** `make eval` roda contra a obra real assim que houver uma execução do extrator;
+  calibrar pesos e corte da prova em conjunto (ADR 012).
+- **F5.2 (Leon):** decidir o `LICENSE` do repositório antes da demo pública. A licença do MinerU (lida do pacote, ADR 010) é Apache 2.0 + termos adicionais do MinerU
+  Team (uso comercial livre até 100M MAU/USD 20M de receita mensal; atribuição obrigatória se
+  expuser parsing via MinerU a terceiros).
 - **Leon:** adicionar 3–5 PDFs de diagramação variada em data/raw/ e listá-los em
   eval/pdfs/conjunto.txt; depois `make compare-all`.
-- Subtítulo em caixa mista grudado no título pelo Docling (ex.: "C A P Í T U L O
-  IV A AMIGA DA MENINA BÜRSTNER"): corrigido na revisão humana do documento.md.
-- Revisão humana dos blocos B04, B04-docs, B04-pkg, B04b-prova e B04c (docs/blocks/).
-- Criar repositório remoto no GitHub (map-relations) — aguardando a conta do Leon.
-- Resto do B04: leitura de TXT e EPUB; migrar url_loader ao contrato
-  IngestResult (hoje é o único candidato real em codigo_morto.txt).
-- **B02:** `processo.gold.json` existe e valida (migrado no B02d; 0 erros); `make eval` roda
-  contra a obra real assim que houver uma execução do extrator (B03). Texto antigo: resolver a
-  relação #3 do rascunho (D4), rodar `make gold-convert` e conferir
-  `processo.gold.json` (ainda não existe); só então `make eval` roda contra a obra real.
-- Capítulo de controle (§9 do plano do B02; F0.3 no plano da V1): `gold template` e
-  `gold compare` prontos (B02c); faltam a anotação do modelo para o cap. 5, a anotação às
-  cegas do Leon e a adjudicação.
-- Medir o peso do `mlflow-skinny` na imagem dev (plano §14).
-- Limitação conhecida do pdf_loader: parágrafo que atravessa página sem hífen
-  vira dois parágrafos; resolve-se com Docling no B04b.
-- **b02c-controle:**
-  "tornar públicas, num módulo matching, as funções de alinhamento usadas por eval e gold compare". ajuste de meia hora,  pode entrar no primeiro bloco da F2.
+- **Leon:** revisão humana dos relatórios antigos em docs/blocks/ (B04, B04-docs, B04-pkg,
+  B04b-prova, B04c) e dos da F1.1.
+- Medir o peso do `mlflow-skinny` na imagem dev.
+- Limitações conhecidas da ingestão: subtítulo em caixa mista grudado no título pelo Docling
+  (corrigido na revisão humana do documento.md); no pdf_loader, parágrafo que atravessa
+  página sem hífen vira dois (o Docling resolve).
 
 
 ## Decisões recentes (com o número do ADR)
@@ -304,21 +301,31 @@ Plano da V1 ([plano-projeto.md](plano-projeto.md), proposto): F0 → primeira me
   adendo B02d: `rejected_relations` (com `chapters`), `revision_log`, id estável da evidência,
   troca de identidade = rejeitar e criar, e o falso positivo "rejeitada conhecida".
 - ADR 013 — MLflow atrás de `RunTracker`; endereço fora da máquina recusado.
-- ADRs 014 a 024 — **propostos** (plano da V1, F1.1): grafo único com `Claim` reificado (014);
+- ADRs 014 a 024 — **aceitos em 2026-12-16** (plano da V1, F1.1): grafo único com `Claim` reificado (014);
   Neo4j Community atrás de `GraphStore` (015); serviços agent-first com portas CLI/REST/MCP
   (016); linguagem de filtro em JSON (017); pipeline de extração com Mistral padrão (018);
   busca "aparece junto" (019); roteador de conversores (020); React no Cloudflare Pages e
-  back na Oracle via Tunnel (021); política de conteúdo (022); metas da V1 (023); fila em
-  SQLite (024).
+  back na Oracle via Tunnel (021); política de conteúdo, com *O Processo* em domínio público como obra da V1 (022);
+  metas da V1 (023); fila em SQLite (024).
 
 ## Handoff
 
-**adr-plano-v1 (2026-12-16):** ver o bullet "adr-plano-v1" em Concluído. Falta o Leon revisar
-e aprovar os ADRs 014 a 024 (informar quais passam a "aceito"; nenhum foi marcado). CLAUDE.md
-já reconciliado com o plano (sessão 2). Próximo passo do plano: F0 (régua), depois a
-primeira medição (F2.1 e F2.3). Ao criar .md em docs/adr, blocks ou plans, acrescentar ao
-`zensical.toml`: o `make check` falha se faltar. Como retomar: `make check` verde; `make ci`
-exige `git add` antes.
+**F1.1 concluída (2026-12-16):** ADRs 014 a 024 aceitos; branch `adr-plano-v1`, sem push.
+Falta o Leon revisar `docs/blocks/F1.1.md` e mesclar. Obra da V1: *O Processo*, edição em
+domínio público (demo pública e teste interno); primeira medição com o Mistral gratuito.
+
+**Próximas tarefas:** F0.3 (controle do cap. 5: anotação do modelo, anotação às cegas do Leon,
+adjudicação com `gold compare`), F0.4 (revisão completa dos caps. 1–3, se a F0.3 pedir); em
+seguida a primeira medição, F2.1 (elenco) e F2.3 (passada única com Mistral e portão). Antes,
+o Leon confirma as 6 rejeitadas da F0.1 (ver Pendências).
+
+**Regras de trabalho:** cada tarefa é um bloco com o id F (`docs/plans/F0.3.md`,
+`docs/blocks/F0.3.md`, branch com o id); nada de numeração B ou C. Antes de editar o gabarito:
+cópia e `make gold-validate GOLD=… PREV=<cópia>`. Ao criar .md em docs/adr, blocks ou plans,
+acrescentar ao `zensical.toml` (o `make check` falha se faltar). Como retomar: `make check`
+verde; `make ci` exige `git add` antes.
+
+### Handoffs anteriores (numeração antiga, só registro)
 
 **B02d (2026-12-16):** ver o bullet "B02d" em Concluído. Migração do `processo.gold.json`
 feita (0 erros, 7 avisos; original em `data/golden/processo.gold.pre-b02d.json`). Falta o

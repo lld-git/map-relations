@@ -1,7 +1,7 @@
 # ADR 020 — Roteador de conversores: Docling padrão; pdf.js no navegador no futuro
 
 **Data:** 2026-12-16
-**Status:** proposto (plano do projeto V1–V3, tarefa F1.1; aguarda aprovação do Leon)
+**Status:** aceito em 2026-12-16 (plano do projeto V1–V3, tarefa F1.1; aprovado pelo Leon)
 
 ## Contexto
 

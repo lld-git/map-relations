@@ -1,7 +1,7 @@
 # ADR 018 — Pipeline de extração: baseline, candidatos, passadas dirigidas e verificação cega
 
 **Data:** 2026-12-16
-**Status:** proposto (plano do projeto V1–V3, tarefa F1.1; aguarda aprovação do Leon)
+**Status:** aceito em 2026-12-16 (plano do projeto V1–V3, tarefa F1.1; aprovado pelo Leon)
 
 ## Contexto
 
@@ -43,8 +43,9 @@ atrás do mesmo contrato. Alternativas configuráveis: Anthropic, OpenAI e Ollam
 - **Plano gratuito da Mistral** pode usar os dados enviados para treino: serve só para obra
   de domínio público. **O plano Scale** não usa os dados para treino.
 - **Obra protegida não vai ao Mistral gratuito:** usa Ollama local ou o plano Scale (ADR 022).
-- **Primeira medição (F2.3):** passada única com o Mistral gratuito em *O Alienista*; em *O
-  Processo*, com Ollama local. Cada execução registra o modelo no MLflow.
+- **Primeira medição (F2.3):** passada única com o Mistral gratuito em *O Processo*, edição
+  em domínio público e única obra da V1 (decisão de 2026-12-16). Cada execução registra o
+  modelo no MLflow.
 - **Limite de requisições:** conferido no painel da Mistral ao criar a conta e gravado na
   configuração; o executor o respeita com o semáforo do ADR 005 e a espera de `RateLimited`.
 
@@ -81,10 +82,8 @@ O CLAUDE.md foi atualizado para esta numeração.
 
 ## Consequências
 
-- O limite de requisições do plano gratuito alonga as execuções em *O Alienista*; a
+- O limite de requisições do plano gratuito alonga as execuções em *O Processo*; a
   estimativa de tempo entra no relatório de custo.
-- A primeira medição usa modelos diferentes nas duas obras (Mistral gratuito e Ollama
-  local); as métricas de *O Processo* não comparam o Mistral, e o portão (ADR 023) olha
-  cada obra com o seu modelo. Se o plano Scale for contratado, *O Processo* pode ser medido
-  também com o Mistral.
+- Ollama local fica como alternativa configurada para comparar modelos e para obras
+  protegidas futuras.
 - A troca de modelo é configuração; os resultados por modelo ficam comparáveis no MLflow.

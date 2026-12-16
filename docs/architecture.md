@@ -233,7 +233,7 @@ papel e status está em [docs/mapa/arquivos.md](mapa/arquivos.md).
 | [012](adr/012-gabarito-e-ancora.md) | Formato do gabarito e âncora de evidência (citação + contexto + posição) |
 | [013](adr/013-mlflow-atras-de-runtracker.md) | MLflow atrás de `RunTracker`; endereço fora da máquina recusado |
 
-ADRs propostos pelo [plano do projeto V1–V3](plano-projeto.md) (tarefa F1.1, aguardam aprovação):
+ADRs do [plano do projeto V1–V3](plano-projeto.md) (tarefa F1.1, aceitos em 2026-12-16):
 
 | ADR | Decisão |
 |---|---|
@@ -245,6 +245,6 @@ ADRs propostos pelo [plano do projeto V1–V3](plano-projeto.md) (tarefa F1.1, a
 | [019](adr/019-busca-por-termo.md) | Busca por termo "aparece junto" na V1; por sentido na V3 |
 | [020](adr/020-roteador-de-conversores.md) | Roteador de conversores; Docling padrão; pdf.js no navegador no futuro |
 | [021](adr/021-front-react-e-implantacao.md) | React + Vite no Cloudflare Pages; back em Docker na Oracle via Tunnel |
-| [022](adr/022-politica-de-conteudo.md) | Obra protegida só local; nunca ao Mistral gratuito: Ollama local ou plano Scale |
+| [022](adr/022-politica-de-conteudo.md) | Obra protegida só local; nunca ao Mistral gratuito: Ollama local ou plano Scale. *O Processo* (edição em domínio público) é a obra da V1 |
 | [023](adr/023-metas-de-qualidade-v1.md) | Metas da V1 (P ≥ 0,85, R ≥ 0,60 relaxada); régua validada antes do sistema |
 | [024](adr/024-fila-de-tarefas-sqlite.md) | Fila de tarefas e metadados em SQLite |
