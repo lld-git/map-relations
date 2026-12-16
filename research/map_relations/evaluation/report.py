@@ -2,6 +2,7 @@
 
 Nomes estáveis das métricas (só números; nada da obra):
 `p|r|f1.<medida>.<tipo>`, `p|r|f1.<medida>.micro`, `f1.<medida>.macro`,
+`fp.<medida>.total|rejeitada_conhecida|outros`, `gabarito.rejeitadas`,
 `p|r|f1.familia.<medida>.<pai>`, `atribuicao.*`, `prova.<medida>.*`,
 `nivel.<n>.f1.<medida>`, `lente.<l>.f1.<medida>`, `controle.*`, `pessoas.recall`…
 Valores ausentes (divisão por zero) não são registrados.
@@ -39,6 +40,9 @@ def flat_metrics(report: Report) -> dict[str, float]:
         for k in ("p", "r", "f1"):
             put(f"{k}.{measure}.micro", tipo["micro"][k])
         put(f"f1.{measure}.macro", tipo["macro_f1"])
+        fp = m["exato"]["falsos_positivos"]
+        for k in ("total", "rejeitada_conhecida", "outros"):
+            put(f"fp.{measure}.{k}", fp[k])
         fam = m["familia"]
         for parent, prf in fam["por_grupo"].items():
             for k in ("p", "r", "f1"):
@@ -70,6 +74,8 @@ def flat_metrics(report: Report) -> dict[str, float]:
         report["texto_encaixado"]["obra_sobre_item_encaixado"],
     )
     put("alertas.disjuncoes", len(report["alertas"]))
+    put("gabarito.rejeitadas", report["gabarito"]["rejeitadas"])
+    put("gabarito.rejeitadas_pelo_modelo", report["gabarito"]["rejeitadas_pelo_modelo"])
     for k, v in report["execucao"].items():
         put(f"execucao.{k}", v)
     return out
@@ -105,7 +111,8 @@ def render_markdown(report: Report) -> str:
         "",
         f"- Gabarito: {g['relacoes_positivas']} relações provadas no escopo `obra`; "
         f"{g['relacoes_sem_prova_ignoradas']} sem prova (ignoradas); "
-        f"{g['pares_de_controle']} pares de controle.",
+        f"{g['pares_de_controle']} pares de controle; {g['rejeitadas']} relações rejeitadas "
+        f"({g['rejeitadas_pelo_modelo']} pelo modelo, sem confirmação humana).",
         f"- Execução: {ex['claims_total']} claims; {ex['fora_do_escopo']} fora do escopo; "
         f"{ex['duplicadas']} duplicadas fundidas; {ex['tipo_invalido']} com tipo inválido; "
         f"{ex['avaliadas_obra']} avaliadas (`obra`); {ex['texto_encaixado']} em texto encaixado.",
@@ -118,6 +125,17 @@ def render_markdown(report: Report) -> str:
         lines += [
             _prf_row("**micro**", t["micro"]),
             f"| **macro F1** | | | | | | {_f(t['macro_f1'])} |",
+        ]
+        fp = m["exato"]["falsos_positivos"]
+        lines += [
+            "",
+            f"Falsos positivos: {fp['total']} — {fp['rejeitada_conhecida']} rejeitada(s) "
+            f"conhecida(s) do gabarito, {fp['outros']} outro(s).",
+        ]
+        lines += [
+            f"- {k['claim']} casa com a rejeitada {k['relacao_rejeitada']} ({k['tipo']}, "
+            f"rejeitada por {k['rejeitada_por']})"
+            for k in fp["rejeitadas_conhecidas"]
         ]
         fam = m["familia"]
         lines += [

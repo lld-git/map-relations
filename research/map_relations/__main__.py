@@ -391,6 +391,17 @@ def main(argv: list[str] | None = None) -> int:
     p_val = gold_sub.add_parser("validate", help="valida o gabarito contra ontologia e canônico")
     p_val.add_argument("--gold", type=Path, required=True)
     p_val.add_argument("--canonical", type=Path, help=canon_help)
+    p_val.add_argument(
+        "--previous",
+        type=Path,
+        help="versão anterior do gabarito: confere que o revision_log só recebeu acréscimos",
+    )
+
+    p_mig = gold_sub.add_parser(
+        "migrate", help="uso único (B02d): gabarito da revisão dos caps. 1–3 → formato novo"
+    )
+    p_mig.add_argument("--gold", type=Path, required=True)
+    p_mig.add_argument("--out", type=Path, required=True, help="arquivo novo (nunca sobrescreve)")
 
     p_tpl = gold_sub.add_parser(
         "template", help="gabarito às cegas de um capítulo: só cabeçalho, regras e entidades"
@@ -444,6 +455,8 @@ def main(argv: list[str] | None = None) -> int:
             return gold_cli.cmd_convert_draft(
                 args.draft, args.canonical, args.out, args.report, PROCESSED_DIR
             )
+        if args.gold_command == "migrate":
+            return gold_cli.cmd_migrate(args.gold, args.out)
         if args.gold_command == "template":
             return gold_cli.cmd_template(args.gold, args.chapter, args.out)
         if args.gold_command == "compare":
@@ -451,7 +464,7 @@ def main(argv: list[str] | None = None) -> int:
                 args.reference, args.candidate, args.chapter, args.canonical, args.report,
                 PROCESSED_DIR,
             )
-        return gold_cli.cmd_validate(args.gold, args.canonical, PROCESSED_DIR)
+        return gold_cli.cmd_validate(args.gold, args.canonical, PROCESSED_DIR, args.previous)
     parser.error(f"comando desconhecido: {args.command}")
 
 

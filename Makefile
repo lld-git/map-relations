@@ -99,7 +99,7 @@ mlflow-stop:
 # Gabarito (B02 §5 e §6). Sem caminho padrão para data/golden/: sempre explícito.
 # make gold-fill GOLD=data/golden/a.json OUT=data/golden/b.json
 # make gold-convert DRAFT=data/golden/processo.json OUT=data/golden/processo.gold.json
-# make gold-validate GOLD=data/golden/processo.gold.json
+# make gold-validate GOLD=data/golden/processo.gold.json [PREV=<versão anterior>]
 gold-fill:
 ifndef GOLD
 	$(error uso: make gold-fill GOLD=<arquivo> OUT=<arquivo novo>)
@@ -114,9 +114,16 @@ endif
 
 gold-validate:
 ifndef GOLD
-	$(error uso: make gold-validate GOLD=<arquivo>)
+	$(error uso: make gold-validate GOLD=<arquivo> [PREV=<versão anterior>])
 endif
-	$(RUN) python -m map_relations gold validate --gold $(GOLD)
+	$(RUN) python -m map_relations gold validate --gold $(GOLD) $(if $(PREV),--previous $(PREV))
+
+# Uso único (B02d): make gold-migrate GOLD=data/golden/processo.gold.json OUT=<arquivo novo>
+gold-migrate:
+ifndef GOLD
+	$(error uso: make gold-migrate GOLD=<gabarito> OUT=<arquivo novo>)
+endif
+	$(RUN) python -m map_relations gold migrate --gold $(GOLD) --out $(OUT)
 
 # Capítulo de controle (B02 §9)
 # make gold-template GOLD=data/golden/processo.gold.json CHAPTER=5 OUT=data/golden/processo.controle.cap5.json

@@ -385,6 +385,209 @@
       "title": "Polarity",
       "type": "string"
     },
+    "RejectedBy": {
+      "description": "Quem rejeitou. `modelo` gera alerta no `gold validate` até o humano confirmar\n(trocando para `humano`).",
+      "enum": [
+        "modelo",
+        "humano"
+      ],
+      "title": "RejectedBy",
+      "type": "string"
+    },
+    "RejectedRelation": {
+      "additionalProperties": false,
+      "description": "Relação examinada e recusada (ADR 012, adendo B02d). Mesmo formato de\n`GoldRelation`; as evidências são opcionais e podem ser as que contradizem.\nNa avaliação, claim que casa com ela é falso positivo \"rejeitada conhecida\".",
+      "properties": {
+        "asserted_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Asserted By"
+        },
+        "class": {
+          "$ref": "#/$defs/ClaimClass"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/GoldEvidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "fictional": {
+          "default": false,
+          "title": "Fictional",
+          "type": "boolean"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "narrative_scope": {
+          "$ref": "#/$defs/NarrativeScope"
+        },
+        "object": {
+          "title": "Object",
+          "type": "string"
+        },
+        "origin": {
+          "$ref": "#/$defs/Origin"
+        },
+        "origin_detail": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OriginDetail"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "provas_em_conjunto": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Conjoint"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "rejection": {
+          "$ref": "#/$defs/Rejection"
+        },
+        "subject": {
+          "title": "Subject",
+          "type": "string"
+        },
+        "type": {
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "subject",
+        "type",
+        "object",
+        "class",
+        "narrative_scope",
+        "origin",
+        "rejection"
+      ],
+      "title": "RejectedRelation",
+      "type": "object"
+    },
+    "Rejection": {
+      "additionalProperties": false,
+      "properties": {
+        "by": {
+          "$ref": "#/$defs/RejectedBy"
+        },
+        "chapters": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Chapters",
+          "type": "array"
+        },
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason",
+        "by",
+        "date",
+        "chapters"
+      ],
+      "title": "Rejection",
+      "type": "object"
+    },
+    "RevisionAction": {
+      "enum": [
+        "criou",
+        "alterou",
+        "rejeitou",
+        "restaurou"
+      ],
+      "title": "RevisionAction",
+      "type": "string"
+    },
+    "RevisionEntry": {
+      "additionalProperties": false,
+      "description": "Um item do `revision_log`, que só recebe acréscimos (nunca é editado).\n\n`field` é o campo alterado (`None` quando a ação vale para a relação inteira).\nEvidência é citada pelo id estável (`evidence[e_…].support`), nunca pelo índice.\n`before`/`after` guardam o valor como era, sem conferência (é histórico).",
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/RevisionAction"
+        },
+        "actor": {
+          "minLength": 1,
+          "title": "Actor",
+          "type": "string"
+        },
+        "after": {
+          "default": null,
+          "title": "After"
+        },
+        "before": {
+          "default": null,
+          "title": "Before"
+        },
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "field": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Field"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "relation_id": {
+          "minLength": 1,
+          "title": "Relation Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "date",
+        "actor",
+        "action",
+        "relation_id",
+        "reason"
+      ],
+      "title": "RevisionEntry",
+      "type": "object"
+    },
     "Support": {
       "description": "Quanto a evidência, sozinha, sustenta a relação (decisão do anotador).",
       "enum": [
@@ -424,11 +627,25 @@
       "title": "Ontology Version",
       "type": "integer"
     },
+    "rejected_relations": {
+      "items": {
+        "$ref": "#/$defs/RejectedRelation"
+      },
+      "title": "Rejected Relations",
+      "type": "array"
+    },
     "relations": {
       "items": {
         "$ref": "#/$defs/GoldRelation"
       },
       "title": "Relations",
+      "type": "array"
+    },
+    "revision_log": {
+      "items": {
+        "$ref": "#/$defs/RevisionEntry"
+      },
+      "title": "Revision Log",
       "type": "array"
     },
     "schema_version": {

@@ -6,6 +6,7 @@ Códigos de saída: 0 ok; 1 erros de âncora/conversão/validação (nada gravad
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 import sys
 from pathlib import Path
@@ -21,10 +22,11 @@ from map_relations.evaluation.fill_offsets import (
     fill_offsets,
     load_canonical,
 )
-from map_relations.evaluation.gold import load_gold, validate_gold
+from map_relations.evaluation.gold import check_log_append_only, load_gold, validate_gold
 from map_relations.evaluation.gold_compare import compare_gold, render
 from map_relations.evaluation.gold_template import make_template
 from map_relations.evaluation.matching import EvalInputError
+from map_relations.evaluation.migrate_gold import migrate_b02d
 from map_relations.ontology_io import load_ontology
 
 
@@ -100,13 +102,18 @@ def cmd_convert_draft(
     return 0
 
 
-def cmd_validate(gold: Path, canonical: Path | None, processed: Path) -> int:
+def cmd_validate(
+    gold: Path, canonical: Path | None, processed: Path, previous: Path | None = None
+) -> int:
     try:
         canon = _canonical(canonical, processed)
         parsed = load_gold(gold)
+        before = load_gold(previous) if previous is not None else None
     except (CanonicalError, OSError, ValueError, ValidationError) as exc:
         return _err(str(exc).splitlines()[0])
     rep = validate_gold(parsed, load_ontology(), canon)
+    if before is not None:
+        rep.errors.extend(check_log_append_only(before, parsed))
     for e in rep.errors:
         print(f"erro: {e}")
     for w in rep.warnings:
@@ -117,11 +124,36 @@ def cmd_validate(gold: Path, canonical: Path | None, processed: Path) -> int:
         f"por conjunto declarado, {via.count('nenhuma')} sem prova"
     )
     print(
-        f"gabarito: {len(parsed.relations)} relações, {len(parsed.entities)} entidades, "
-        f"{len(parsed.negative_pairs)} pares de controle — "
+        f"gabarito: {len(parsed.relations)} relações, "
+        f"{len(parsed.rejected_relations)} rejeitadas, {len(parsed.entities)} entidades, "
+        f"{len(parsed.negative_pairs)} pares de controle, "
+        f"{len(parsed.revision_log)} itens no revision_log — "
         f"{len(rep.errors)} erro(s), {len(rep.warnings)} aviso(s)"
     )
     return 0 if rep.ok else 1
+
+
+def cmd_migrate(gold: Path, out: Path, today: dt.date | None = None) -> int:
+    """Uso único (B02d): nunca sobrescreve; com erro, nada é gravado."""
+    if _same_file(out, gold):
+        return _err("--out não pode ser igual a --gold (a entrada nunca é sobrescrita)")
+    if out.exists():
+        return _err(f"{out} já existe: escolha um arquivo novo")
+    try:
+        data = _read_json(gold)
+    except (OSError, ValueError) as exc:
+        return _err(str(exc))
+    try:
+        new, rep = migrate_b02d(data, load_ontology(), today or dt.date.today())
+    except (KeyError, TypeError, ValidationError) as exc:
+        return _err(f"gabarito fora do formato esperado: {type(exc).__name__}")
+    print(rep.render())
+    if new is None:
+        print("nada foi gravado (tudo ou nada)", file=sys.stderr)
+        return 1
+    _write_json(out, new)
+    print(f"gravado: {out} (próximo passo: gold fill-offsets)")
+    return 0
 
 
 def cmd_template(gold: Path, chapter: str, out: Path) -> int:
@@ -134,7 +166,10 @@ def cmd_template(gold: Path, chapter: str, out: Path) -> int:
     except (OSError, ValueError, ValidationError) as exc:
         return _err(str(exc).splitlines()[0])
     _write_json(out, data)
-    print(f"gravado: {out} ({len(data['entities'])} entidades, sem relações nem pares de controle)")
+    print(
+        f"gravado: {out} ({len(data['entities'])} entidades, sem relações, rejeitadas, "
+        "revision_log nem pares de controle)"
+    )
     return 0
 
 

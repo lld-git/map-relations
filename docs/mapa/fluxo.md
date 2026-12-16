@@ -44,7 +44,7 @@ flowchart TB
     TRK["RunTracker → MlflowTracker<br/>127.0.0.1:5010, ./mlflow_data/"]
     RESULT -.->|"planejado: pipeline spaCy + regras (B05)"| SEG
     RESULT -->|"fill_offsets.py:load_canonical (offsets e hash do gabarito)"| EVAL
-    GOLD -->|"gold.py:load_gold + validate_gold"| EVAL
+    GOLD -->|"gold.py:load_gold + validate_gold (relações, rejeitadas, revision_log)"| EVAL
     RUN -->|"run_file.py:load_run"| EVAL
     EVAL -->|"report.py:render_markdown"| REP
     EVAL -->|"--track: só números e ids; o relatório vai como artefato"| TRK

@@ -11,7 +11,9 @@ Decisões de leitura (registradas no ADR 012/013):
 - escopo: claim sem nenhuma evidência localizada num capítulo do gabarito, e
   com ao menos uma localizada fora deles, é "fora do escopo"; sem evidência
   localizada nenhuma, fica no escopo (conta contra a precisão: nunca chute);
-- as métricas principais são só do escopo `obra`; `texto_encaixado` sai à parte.
+- as métricas principais são só do escopo `obra`; `texto_encaixado` sai à parte;
+- falso positivo que casa com uma relação rejeitada do gabarito (chave da medida)
+  continua falso positivo, contado também na categoria "rejeitada conhecida".
 """
 
 from __future__ import annotations
@@ -26,6 +28,8 @@ from map_relations.evaluation.gold import (
     Canonical,
     GoldFile,
     Polarity,
+    RejectedBy,
+    RejectedRelation,
     Support,
     relation_proof,
 )
@@ -36,6 +40,7 @@ from map_relations.evaluation.matching import (
     EvalInputError,
     Item,
     MatchResult,
+    Measure,
     make_item,
     match,
     normalize_name,
@@ -129,6 +134,75 @@ def _gold_items(
         it.relation, it.proof = rel, proof
         (items if proof.proved else unproved).append(it)
     return items, unproved, fictional
+
+
+def _rejected_items(
+    gold: GoldFile, ontology: Ontology, types: dict[str, RelationType]
+) -> list[Item]:
+    """Relações rejeitadas (não fictícias, com tipo válido), já normalizadas."""
+    items = []
+    for rel in gold.rejected_relations:
+        if rel.fictional:
+            continue
+        it = make_item(
+            rel.id, rel.type_, rel.subject, rel.object_, rel.class_,
+            rel.asserted_by, rel.narrative_scope, ontology, types,
+        )  # fmt: skip
+        if it.valid_type:
+            it.relation = rel
+            items.append(it)
+    return items
+
+
+def known_rejected(
+    false_positives: Iterable[Item], rejected: list[Item], measure: Measure
+) -> list[tuple[Item, Item]]:
+    """(claim, rejeitada) para cada falso positivo que casa com uma relação rejeitada
+    pela chave da medida (estrita: com `asserted_by`; relaxada: sem) **e** tem
+    evidência localizada num dos capítulos em que a rejeição foi decidida
+    (`rejection.chapters`). Fora deles a claim segue a regra comum. A rejeitada pode
+    ser reusada: duas claims sobre ela são dois falsos positivos conhecidos.
+
+    Casar com uma rejeitada não impede o acerto no tipo pai (medida hierárquica):
+    as duas leituras são independentes."""
+    attr = "strict_key" if measure == "estrita" else "relaxed_key"
+    by_key = {getattr(g, attr): g for g in rejected}
+    out = []
+    for r in false_positives:
+        hit = by_key.get(getattr(r, attr)) if r.valid_type else None
+        if hit is not None and r.chapters & _rejection_chapters(hit):
+            out.append((r, hit))
+    return out
+
+
+def _rejection_chapters(g: Item) -> set[str]:
+    assert isinstance(g.relation, RejectedRelation)
+    return set(g.relation.rejection.chapters)
+
+
+def _false_positives(m: MatchResult, rejected: list[Item], measure: Measure) -> dict[str, Any]:
+    """Falsos positivos do acerto exato, com a categoria "rejeitada conhecida" à parte."""
+    known = known_rejected(m.runs_unmatched_exact, rejected, measure)
+    total = len(m.runs_unmatched_exact)
+    return {
+        "total": total,
+        "rejeitada_conhecida": len(known),
+        "outros": total - len(known),
+        "rejeitadas_conhecidas": [
+            {
+                "claim": r.ref,
+                "relacao_rejeitada": g.ref,
+                "tipo": g.type_id,
+                "rejeitada_por": _rejected_by(g),
+            }
+            for r, g in known
+        ],
+    }
+
+
+def _rejected_by(g: Item) -> str:
+    assert isinstance(g.relation, RejectedRelation)
+    return g.relation.rejection.by.value
 
 
 def _located(ev_start: int, ev_end: int, quote: str, text: str) -> bool:
@@ -385,6 +459,8 @@ def evaluate(
     r_main = [r for r in run_items if r.scope is NarrativeScope.obra]
     r_emb = [r for r in run_items if r.scope is NarrativeScope.texto_encaixado]
 
+    rejected = _rejected_items(gold, ontology, types)
+    rej_main = [g for g in rejected if g.scope is NarrativeScope.obra]
     matches = {m: match(r_main, g_main, m, ontology, unproved_keys) for m in MEASURES}
     measures: dict[str, Any] = {}
     for name, m in matches.items():
@@ -393,6 +469,7 @@ def evaluate(
                 "por_tipo": _by_type(m),
                 "acertos": len(m.exact),
                 "ignoradas_sem_prova": m.ignored_unproved,
+                "falsos_positivos": _false_positives(m, rej_main, name),
             },
             "familia": _by_family(m, ontology),
             "nivel": _by_attr(m.considered, m, "level", len(g_main)),
@@ -424,6 +501,10 @@ def evaluate(
             "relacoes_sem_prova_ignoradas": unproved,
             "ficticias_ignoradas": fictional,
             "pares_de_controle": len([p for p in gold.negative_pairs if not p.fictional]),
+            "rejeitadas": len(rej_main),
+            "rejeitadas_pelo_modelo": sum(
+                1 for g in rej_main if _rejected_by(g) == RejectedBy.modelo.value
+            ),
         },
         "execucao": {
             **info,

@@ -10,17 +10,23 @@ Duas camadas de validação:
   `asserted_by` se e somente se `alegada`, invariante interna da âncora);
 - `validate_gold` cobre o que precisa de contexto: ontologia, referências
   entre objetos, duplicatas e o texto canônico.
+
+Relações rejeitadas (`rejected_relations`) e o `revision_log`, só de acréscimos,
+seguem o adendo B02d do ADR 012.
 """
 
 from __future__ import annotations
 
+import datetime as dt
 import enum
+import hashlib
 import json
+import re
 from collections import Counter
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Literal, Protocol
+from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -201,6 +207,74 @@ class GoldRelation(_Model):
         return self
 
 
+class RejectedBy(enum.StrEnum):
+    """Quem rejeitou. `modelo` gera alerta no `gold validate` até o humano confirmar
+    (trocando para `humano`)."""
+
+    modelo = "modelo"
+    humano = "humano"
+
+
+class Rejection(_Model):
+    reason: str = Field(min_length=1)
+    by: RejectedBy
+    date: dt.date
+    # capítulos em que a rejeição foi decidida: só neles a proposta que casa com ela
+    # é "rejeitada conhecida"; fora deles vale a regra comum
+    chapters: list[str] = Field(min_length=1)
+
+
+class RejectedRelation(GoldRelation):
+    """Relação examinada e recusada (ADR 012, adendo B02d). Mesmo formato de
+    `GoldRelation`; as evidências são opcionais e podem ser as que contradizem.
+    Na avaliação, claim que casa com ela é falso positivo "rejeitada conhecida"."""
+
+    evidence: list[GoldEvidence] = Field(default_factory=list)
+    rejection: Rejection
+
+
+class RevisionAction(enum.StrEnum):
+    criou = "criou"
+    alterou = "alterou"
+    rejeitou = "rejeitou"
+    restaurou = "restaurou"
+
+
+class RevisionEntry(_Model):
+    """Um item do `revision_log`, que só recebe acréscimos (nunca é editado).
+
+    `field` é o campo alterado (`None` quando a ação vale para a relação inteira).
+    Evidência é citada pelo id estável (`evidence[e_…].support`), nunca pelo índice.
+    `before`/`after` guardam o valor como era, sem conferência (é histórico).
+    """
+
+    date: dt.date
+    actor: str = Field(min_length=1)
+    action: RevisionAction
+    relation_id: str = Field(min_length=1)  # id da relação (derivado da claim_key)
+    field: str | None = None
+    before: Any = None
+    after: Any = None
+    reason: str = Field(min_length=1)
+
+
+EVIDENCE_ID_PREFIX = "e_"
+EVIDENCE_ID_LEN = 12
+_EVIDENCE_FIELD = re.compile(r"^evidence\[([^\]]*)\]")
+_EVIDENCE_ID = re.compile(rf"^{EVIDENCE_ID_PREFIX}[0-9a-f]{{{EVIDENCE_ID_LEN}}}$")
+
+
+def evidence_id(exact: str) -> str:
+    """Id estável da evidência: `e_` + início do SHA-256 de `anchor.exact`.
+
+    Só a citação entra: `prefix`, `suffix` e offsets mudam no fill-offsets e numa
+    edição do canônico; a citação, não. Duas evidências da mesma relação com a
+    mesma citação teriam o mesmo id e são erro de validação."""
+    return EVIDENCE_ID_PREFIX + hashlib.sha256(exact.encode("utf-8")).hexdigest()[
+        :EVIDENCE_ID_LEN
+    ]
+
+
 class NegativePair(_Model):
     subject: str
     object_: str = Field(alias="object")
@@ -219,6 +293,8 @@ class GoldFile(_Model):
     entities: list[GoldEntity]
     relations: list[GoldRelation]
     negative_pairs: list[NegativePair] = Field(default_factory=list)
+    rejected_relations: list[RejectedRelation] = Field(default_factory=list)
+    revision_log: list[RevisionEntry] = Field(default_factory=list)
 
 
 def load_gold(path: Path) -> GoldFile:
@@ -327,7 +403,33 @@ def validate_gold(
 
     keys: dict[str, str] = {}
     for rel in gold.relations:
-        _check_relation(rel, ontology, known, keys, err)
+        expected = _check_relation(rel, f"relação {rel.id}", ontology, known, err)
+        if expected is None:
+            continue
+        # `expected` já embute simetria, asserted_by e escopo; repetida = mesma claim_key
+        if expected in keys:
+            err(f"relação {rel.id}: duplica a relação {keys[expected]} (mesma claim_key)")
+        else:
+            keys[expected] = rel.id
+    rejected_keys: dict[str, str] = {}
+    for rej in gold.rejected_relations:
+        tag = f"relação rejeitada {rej.id}"
+        expected = _check_relation(rej, tag, ontology, known, err)
+        if expected is None:
+            continue
+        if expected in keys:
+            err(f"{tag}: mesma claim_key da relação {keys[expected]} (está em relations e em "
+                "rejected_relations)")
+        if expected in rejected_keys:
+            err(f"{tag}: duplica a rejeitada {rejected_keys[expected]} (mesma claim_key)")
+        else:
+            rejected_keys[expected] = rej.id
+        if rej.rejection.by is RejectedBy.modelo:
+            rep.warnings.append(
+                f"{tag}: rejeitada pelo modelo, aguarda confirmação humana "
+                "(mude rejection.by para humano e registre no revision_log)"
+            )
+    _check_revision_log(gold, err, rep.warnings.append)
 
     for pair in gold.negative_pairs:
         for ref in (pair.subject, pair.object_):
@@ -350,12 +452,13 @@ def _duplicates(items: Iterable[str]) -> list[str]:
 
 def _check_relation(
     rel: GoldRelation,
+    tag: str,
     ontology: Ontology,
     known: set[str],
-    keys: dict[str, str],
     err: Callable[[str], None],
-) -> None:
-    tag = f"relação {rel.id}"
+) -> str | None:
+    """Regras de uma relação (aceita ou rejeitada); devolve o id esperado, ou None
+    se o tipo não permite calculá-lo."""
     for ref in (rel.subject, rel.object_, rel.asserted_by):
         if ref is not None and ref not in known:
             err(f"{tag}: entidade '{ref}' não existe")
@@ -363,24 +466,74 @@ def _check_relation(
         type_id, s, o = ontology.canonicalize(rel.type_, rel.subject, rel.object_)
     except AbstractTypeError:
         err(f"{tag}: tipo '{rel.type_}' é abstrato, não anotável")
-        return
+        return None
     except OntologyLookupError:
         err(f"{tag}: tipo '{rel.type_}' não existe na ontologia")
-        return
+        return None
     definition = ontology.get(type_id)
     if getattr(definition, "status", None) is Status.obsolete:
         err(f"{tag}: tipo '{type_id}' é obsoleto")
     if getattr(definition, "irreflexive", False) and s == o:
         err(f"{tag}: tipo '{type_id}' não admite sujeito igual ao objeto")
 
+    for dup in _duplicates(evidence_id(e.anchor.exact) for e in rel.evidence):
+        err(f"{tag}: duas evidências com o mesmo id {dup} (mesma citação)")
+
     expected = relation_id(rel, ontology)
     if rel.id != expected:
         err(f"{tag}: id deveria ser '{expected}' (derivado da claim_key)")
-    # `expected` já embute simetria, asserted_by e escopo; repetida = mesma claim_key
-    if expected in keys:
-        err(f"{tag}: duplica a relação {keys[expected]} (mesma claim_key)")
-    else:
-        keys[expected] = rel.id
+    return expected
+
+
+def _check_revision_log(
+    gold: GoldFile, err: Callable[[str], None], warn: Callable[[str], None]
+) -> None:
+    """Datas em ordem (o log só cresce no fim), relação citada existente, evidência
+    citada pelo id estável e a última rejeição/restauração coerente com a lista onde
+    a relação está hoje."""
+    by_id = {r.id: r for r in [*gold.relations, *gold.rejected_relations]}
+    accepted = {r.id for r in gold.relations}
+    rejected = {r.id for r in gold.rejected_relations}
+    last_move: dict[str, tuple[int, RevisionAction]] = {}
+    for i, entry in enumerate(gold.revision_log):
+        tag = f"revision_log[{i}]"
+        if i and entry.date < gold.revision_log[i - 1].date:
+            err(f"{tag}: data {entry.date} anterior à do item anterior (só acréscimos no fim)")
+        if entry.relation_id not in by_id:
+            err(f"{tag}: relação '{entry.relation_id}' não está em relations nem em "
+                "rejected_relations")
+        m = _EVIDENCE_FIELD.match(entry.field or "")
+        if m:
+            ev = m.group(1)
+            if not _EVIDENCE_ID.match(ev):
+                err(f"{tag}: evidência '{ev}' citada sem o id estável (use evidence[e_…], "
+                    "nunca o índice)")
+            elif entry.relation_id in by_id and ev not in {
+                evidence_id(e.anchor.exact) for e in by_id[entry.relation_id].evidence
+            }:  # a evidência pode ter saído depois: é histórico, só alerta
+                warn(f"{tag}: evidência {ev} não está mais em {entry.relation_id}")
+        if entry.action in (RevisionAction.rejeitou, RevisionAction.restaurou):
+            last_move[entry.relation_id] = (i, entry.action)
+    for rid, (i, action) in last_move.items():
+        if action is RevisionAction.rejeitou and rid in accepted:
+            err(f"revision_log[{i}]: última ação sobre {rid} é 'rejeitou', mas ela está em "
+                "relations")
+        if action is RevisionAction.restaurou and rid in rejected:
+            err(f"revision_log[{i}]: última ação sobre {rid} é 'restaurou', mas ela está em "
+                "rejected_relations")
+
+
+def check_log_append_only(previous: GoldFile, current: GoldFile) -> list[str]:
+    """O `revision_log` só recebe acréscimos: o da versão anterior tem de ser um
+    prefixo intacto do atual. Lista vazia = ok."""
+    old, new = previous.revision_log, current.revision_log
+    if len(new) < len(old):
+        return [f"revision_log encolheu: {len(old)} → {len(new)} itens (só acréscimos)"]
+    return [
+        f"revision_log[{i}] foi alterado (só acréscimos no fim)"
+        for i, (a, b) in enumerate(zip(old, new, strict=False))
+        if a != b
+    ]
 
 
 def _report_proofs(gold: GoldFile, rep: GoldReport) -> None:
@@ -438,21 +591,11 @@ def _check_canonical(gold: GoldFile, canonical: Canonical, rep: GoldReport) -> N
     for rel in gold.relations:
         if rel.fictional:
             continue
-        chapters: set[str] = set()
-        for i, ev in enumerate(rel.evidence):
-            anchor_errors = check_anchor(ev.anchor, canonical.text)
-            for msg in anchor_errors:
-                err(f"relação {rel.id}, evidência {i}: {msg}")
-            if ev.anchor.end_offset <= len(canonical.text):
-                ch = canonical.paragraph_at(ev.anchor.start_offset).chapter
-                actual = "" if ch is None else str(ch)
-                chapters.add(actual)
-                if ev.chapter != actual:
-                    err(
-                        f"relação {rel.id}, evidência {i}: chapter '{ev.chapter}' ≠ capítulo "
-                        f"do trecho ('{actual}')"
-                    )
+        chapters = _check_evidence_anchors(rel, f"relação {rel.id}", canonical, err)
         chapters_of.setdefault(frozenset((rel.subject, rel.object_)), set()).update(chapters)
+    for rej in gold.rejected_relations:
+        if not rej.fictional:  # rejeitada não conta para os pares de controle
+            _check_evidence_anchors(rej, f"relação rejeitada {rej.id}", canonical, err)
     for pair in gold.negative_pairs:
         if pair.fictional:
             continue
@@ -462,3 +605,21 @@ def _check_canonical(gold: GoldFile, canonical: Canonical, rep: GoldReport) -> N
                 f"par de controle {pair.subject}/{pair.object_}: há relação no mesmo par "
                 f"nos capítulos {sorted(hit)}"
             )
+
+
+def _check_evidence_anchors(
+    rel: GoldRelation, tag: str, canonical: Canonical, err: Callable[[str], None]
+) -> set[str]:
+    """Âncoras e capítulos das evidências; devolve os capítulos dos trechos."""
+    chapters: set[str] = set()
+    for i, ev in enumerate(rel.evidence):
+        for msg in check_anchor(ev.anchor, canonical.text):
+            err(f"{tag}, evidência {i}: {msg}")
+        if ev.anchor.end_offset <= len(canonical.text):
+            ch = canonical.paragraph_at(ev.anchor.start_offset).chapter
+            actual = "" if ch is None else str(ch)
+            chapters.add(actual)
+            if ev.chapter != actual:
+                err(f"{tag}, evidência {i}: chapter '{ev.chapter}' ≠ capítulo do trecho "
+                    f"('{actual}')")
+    return chapters
