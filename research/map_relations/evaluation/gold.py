@@ -19,12 +19,14 @@ from __future__ import annotations
 
 import datetime as dt
 import enum
+import hashlib
 import json
+import re
 from collections import Counter
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Literal, Protocol
+from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -217,6 +219,9 @@ class Rejection(_Model):
     reason: str = Field(min_length=1)
     by: RejectedBy
     date: dt.date
+    # capítulos em que a rejeição foi decidida: só neles a proposta que casa com ela
+    # é "rejeitada conhecida"; fora deles vale a regra comum
+    chapters: list[str] = Field(min_length=1)
 
 
 class RejectedRelation(GoldRelation):
@@ -236,13 +241,38 @@ class RevisionAction(enum.StrEnum):
 
 
 class RevisionEntry(_Model):
-    """Um item do `revision_log`, que só recebe acréscimos (nunca é editado)."""
+    """Um item do `revision_log`, que só recebe acréscimos (nunca é editado).
+
+    `field` é o campo alterado (`None` quando a ação vale para a relação inteira).
+    Evidência é citada pelo id estável (`evidence[e_…].support`), nunca pelo índice.
+    `before`/`after` guardam o valor como era, sem conferência (é histórico).
+    """
 
     date: dt.date
     actor: str = Field(min_length=1)
     action: RevisionAction
     relation_id: str = Field(min_length=1)  # id da relação (derivado da claim_key)
-    note: str = Field(min_length=1)
+    field: str | None = None
+    before: Any = None
+    after: Any = None
+    reason: str = Field(min_length=1)
+
+
+EVIDENCE_ID_PREFIX = "e_"
+EVIDENCE_ID_LEN = 12
+_EVIDENCE_FIELD = re.compile(r"^evidence\[([^\]]*)\]")
+_EVIDENCE_ID = re.compile(rf"^{EVIDENCE_ID_PREFIX}[0-9a-f]{{{EVIDENCE_ID_LEN}}}$")
+
+
+def evidence_id(exact: str) -> str:
+    """Id estável da evidência: `e_` + início do SHA-256 de `anchor.exact`.
+
+    Só a citação entra: `prefix`, `suffix` e offsets mudam no fill-offsets e numa
+    edição do canônico; a citação, não. Duas evidências da mesma relação com a
+    mesma citação teriam o mesmo id e são erro de validação."""
+    return EVIDENCE_ID_PREFIX + hashlib.sha256(exact.encode("utf-8")).hexdigest()[
+        :EVIDENCE_ID_LEN
+    ]
 
 
 class NegativePair(_Model):
@@ -399,7 +429,7 @@ def validate_gold(
                 f"{tag}: rejeitada pelo modelo, aguarda confirmação humana "
                 "(mude rejection.by para humano e registre no revision_log)"
             )
-    _check_revision_log(gold, err)
+    _check_revision_log(gold, err, rep.warnings.append)
 
     for pair in gold.negative_pairs:
         for ref in (pair.subject, pair.object_):
@@ -446,15 +476,22 @@ def _check_relation(
     if getattr(definition, "irreflexive", False) and s == o:
         err(f"{tag}: tipo '{type_id}' não admite sujeito igual ao objeto")
 
+    for dup in _duplicates(evidence_id(e.anchor.exact) for e in rel.evidence):
+        err(f"{tag}: duas evidências com o mesmo id {dup} (mesma citação)")
+
     expected = relation_id(rel, ontology)
     if rel.id != expected:
         err(f"{tag}: id deveria ser '{expected}' (derivado da claim_key)")
     return expected
 
 
-def _check_revision_log(gold: GoldFile, err: Callable[[str], None]) -> None:
-    """Datas em ordem (o log só cresce no fim), relação citada existente e a última
-    rejeição/restauração coerente com a lista onde a relação está hoje."""
+def _check_revision_log(
+    gold: GoldFile, err: Callable[[str], None], warn: Callable[[str], None]
+) -> None:
+    """Datas em ordem (o log só cresce no fim), relação citada existente, evidência
+    citada pelo id estável e a última rejeição/restauração coerente com a lista onde
+    a relação está hoje."""
+    by_id = {r.id: r for r in [*gold.relations, *gold.rejected_relations]}
     accepted = {r.id for r in gold.relations}
     rejected = {r.id for r in gold.rejected_relations}
     last_move: dict[str, tuple[int, RevisionAction]] = {}
@@ -462,9 +499,19 @@ def _check_revision_log(gold: GoldFile, err: Callable[[str], None]) -> None:
         tag = f"revision_log[{i}]"
         if i and entry.date < gold.revision_log[i - 1].date:
             err(f"{tag}: data {entry.date} anterior à do item anterior (só acréscimos no fim)")
-        if entry.relation_id not in accepted | rejected:
+        if entry.relation_id not in by_id:
             err(f"{tag}: relação '{entry.relation_id}' não está em relations nem em "
                 "rejected_relations")
+        m = _EVIDENCE_FIELD.match(entry.field or "")
+        if m:
+            ev = m.group(1)
+            if not _EVIDENCE_ID.match(ev):
+                err(f"{tag}: evidência '{ev}' citada sem o id estável (use evidence[e_…], "
+                    "nunca o índice)")
+            elif entry.relation_id in by_id and ev not in {
+                evidence_id(e.anchor.exact) for e in by_id[entry.relation_id].evidence
+            }:  # a evidência pode ter saído depois: é histórico, só alerta
+                warn(f"{tag}: evidência {ev} não está mais em {entry.relation_id}")
         if entry.action in (RevisionAction.rejeitou, RevisionAction.restaurou):
             last_move[entry.relation_id] = (i, entry.action)
     for rid, (i, action) in last_move.items():

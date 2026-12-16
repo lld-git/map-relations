@@ -492,6 +492,14 @@
         "by": {
           "$ref": "#/$defs/RejectedBy"
         },
+        "chapters": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Chapters",
+          "type": "array"
+        },
         "date": {
           "format": "date",
           "title": "Date",
@@ -506,7 +514,8 @@
       "required": [
         "reason",
         "by",
-        "date"
+        "date",
+        "chapters"
       ],
       "title": "Rejection",
       "type": "object"
@@ -523,7 +532,7 @@
     },
     "RevisionEntry": {
       "additionalProperties": false,
-      "description": "Um item do `revision_log`, que só recebe acréscimos (nunca é editado).",
+      "description": "Um item do `revision_log`, que só recebe acréscimos (nunca é editado).\n\n`field` é o campo alterado (`None` quando a ação vale para a relação inteira).\nEvidência é citada pelo id estável (`evidence[e_…].support`), nunca pelo índice.\n`before`/`after` guardam o valor como era, sem conferência (é histórico).",
       "properties": {
         "action": {
           "$ref": "#/$defs/RevisionAction"
@@ -533,14 +542,34 @@
           "title": "Actor",
           "type": "string"
         },
+        "after": {
+          "default": null,
+          "title": "After"
+        },
+        "before": {
+          "default": null,
+          "title": "Before"
+        },
         "date": {
           "format": "date",
           "title": "Date",
           "type": "string"
         },
-        "note": {
+        "field": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Field"
+        },
+        "reason": {
           "minLength": 1,
-          "title": "Note",
+          "title": "Reason",
           "type": "string"
         },
         "relation_id": {
@@ -554,7 +583,7 @@
         "actor",
         "action",
         "relation_id",
-        "note"
+        "reason"
       ],
       "title": "RevisionEntry",
       "type": "object"

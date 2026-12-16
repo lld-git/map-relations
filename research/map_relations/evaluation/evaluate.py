@@ -158,16 +158,26 @@ def known_rejected(
     false_positives: Iterable[Item], rejected: list[Item], measure: Measure
 ) -> list[tuple[Item, Item]]:
     """(claim, rejeitada) para cada falso positivo que casa com uma relação rejeitada
-    pela chave da medida (estrita: com `asserted_by`; relaxada: sem). A rejeitada
-    pode ser reusada: duas claims sobre ela são dois falsos positivos conhecidos."""
+    pela chave da medida (estrita: com `asserted_by`; relaxada: sem) **e** tem
+    evidência localizada num dos capítulos em que a rejeição foi decidida
+    (`rejection.chapters`). Fora deles a claim segue a regra comum. A rejeitada pode
+    ser reusada: duas claims sobre ela são dois falsos positivos conhecidos.
+
+    Casar com uma rejeitada não impede o acerto no tipo pai (medida hierárquica):
+    as duas leituras são independentes."""
     attr = "strict_key" if measure == "estrita" else "relaxed_key"
     by_key = {getattr(g, attr): g for g in rejected}
     out = []
     for r in false_positives:
         hit = by_key.get(getattr(r, attr)) if r.valid_type else None
-        if hit is not None:
+        if hit is not None and r.chapters & _rejection_chapters(hit):
             out.append((r, hit))
     return out
+
+
+def _rejection_chapters(g: Item) -> set[str]:
+    assert isinstance(g.relation, RejectedRelation)
+    return set(g.relation.rejection.chapters)
 
 
 def _false_positives(m: MatchResult, rejected: list[Item], measure: Measure) -> dict[str, Any]:

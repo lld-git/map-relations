@@ -6,6 +6,7 @@ Códigos de saída: 0 ok; 1 erros de âncora/conversão/validação (nada gravad
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 import sys
 from pathlib import Path
@@ -25,6 +26,7 @@ from map_relations.evaluation.gold import check_log_append_only, load_gold, vali
 from map_relations.evaluation.gold_compare import compare_gold, render
 from map_relations.evaluation.gold_template import make_template
 from map_relations.evaluation.matching import EvalInputError
+from map_relations.evaluation.migrate_gold import migrate_b02d
 from map_relations.ontology_io import load_ontology
 
 
@@ -129,6 +131,29 @@ def cmd_validate(
         f"{len(rep.errors)} erro(s), {len(rep.warnings)} aviso(s)"
     )
     return 0 if rep.ok else 1
+
+
+def cmd_migrate(gold: Path, out: Path, today: dt.date | None = None) -> int:
+    """Uso único (B02d): nunca sobrescreve; com erro, nada é gravado."""
+    if _same_file(out, gold):
+        return _err("--out não pode ser igual a --gold (a entrada nunca é sobrescrita)")
+    if out.exists():
+        return _err(f"{out} já existe: escolha um arquivo novo")
+    try:
+        data = _read_json(gold)
+    except (OSError, ValueError) as exc:
+        return _err(str(exc))
+    try:
+        new, rep = migrate_b02d(data, load_ontology(), today or dt.date.today())
+    except (KeyError, TypeError, ValidationError) as exc:
+        return _err(f"gabarito fora do formato esperado: {type(exc).__name__}")
+    print(rep.render())
+    if new is None:
+        print("nada foi gravado (tudo ou nada)", file=sys.stderr)
+        return 1
+    _write_json(out, new)
+    print(f"gravado: {out} (próximo passo: gold fill-offsets)")
+    return 0
 
 
 def cmd_template(gold: Path, chapter: str, out: Path) -> int:

@@ -1,4 +1,4 @@
-# Status — atualizado em 2026-12-15 (B02d na branch b02d-rejeitadas: rejeitadas e revision_log no gabarito)
+# Status — atualizado em 2026-12-16 (B02d na branch b02d-rejeitadas: rejeitadas, revision_log e migração do gabarito)
 
 Ordem dos blocos: B04 foi antecipado antes do B02 (decisão do Leon em
 2026-11-11), porque os offsets do gabarito referenciam o texto canônico.
@@ -197,26 +197,29 @@ Ordem atual: B00 → B00b → B01 → **B04** → B02 → B02b → B03 → B04 (
   .gitignore e no .dockerignore, navegação em `zensical.toml`. Diagramas Mermaid conferidos
   em Chrome headless: aparecem, mas o Zensical os carrega de unpkg.com, então precisam de
   internet (limitação registrada em docs/README.md). URLs locais no CLAUDE.md.
-- **B02d** — branch `b02d-rejeitadas`, a partir do master, sem push. Schema do gabarito com
-  `rejected_relations` (mesmo formato das relações + `rejection: {reason, by, date}`,
-  evidências opcionais, inclusive as que contradizem; mesma chave nunca nas duas listas) e
-  `revision_log` (só acréscimos: `date`, `actor`, `action` criou|alterou|rejeitou|restaurou,
-  `relation_id`, `note`; `gold validate --previous`/`PREV=` confere que o log só cresceu).
-  `eval`: claim que casa com uma rejeitada é falso positivo na categoria "rejeitada
-  conhecida" (relatório e MLflow, `fp.<medida>.*`). `gold validate` alerta rejeitada com
-  `by = modelo` até a confirmação humana. `gold compare` marca o que o modelo propõe e o
-  humano rejeitou, e o que o modelo rejeitou e o humano aceitou; `gold template` sai sem
-  rejeitadas nem log. `data/` fora do ruff e do mypy. 517 testes (36 novos); `make check` e
-  `make ci` verdes. Adendo no ADR 012. Relatório: [docs/blocks/B02d.md](blocks/B02d.md).
+- **B02d** — branch `b02d-rejeitadas`, a partir do master, sem push (dois commits). Schema do
+  gabarito com `rejected_relations` (mesmo formato das relações + `rejection: {reason, by,
+  date, chapters}`, evidências opcionais, inclusive as que contradizem; mesma chave nunca
+  nas duas listas) e `revision_log` (só acréscimos: `date`, `actor`, `action`
+  criou|alterou|rejeitou|restaurou, `relation_id`, `field`, `before`, `after`, `reason`;
+  evidência citada pelo id estável `evidence[e_…]`; `gold validate --previous`/`PREV=`
+  confere que o log só cresceu). Troca de identidade = rejeitar a antiga e criar a nova.
+  `eval`: claim que casa com uma rejeitada e tem evidência num dos `rejection.chapters` é
+  falso positivo na categoria "rejeitada conhecida" (relatório e MLflow, `fp.<medida>.*`);
+  no tipo pai pode ainda ser acerto. `gold validate` alerta rejeitada com `by = modelo`.
+  `gold compare`, `gold template` e `fill-offsets` tratam os campos novos. `gold migrate`
+  (uso único) migrou `processo.gold.json`: 36 relações, 6 rejeitadas, 70 itens no log,
+  0 erros, 7 avisos; original em `processo.gold.pre-b02d.json`. `data/` fora do ruff e do
+  mypy. 535 testes (54 em `tests/test_gold_rejected.py`); `make check` e `make ci` verdes.
+  Adendo no ADR 012. Relatório: [docs/blocks/B02d.md](blocks/B02d.md).
 
 ## Pendências
 
-- **B02d (Leon): migrar `data/golden/processo.gold.json`** para o formato do adendo B02d do
-  ADR 012. Hoje ele não carrega: `rejection` tem `scope`/`note`/`scoring` e falta `by` e
-  `date`; o `revision_log` usa `field`/`before`/`after`/`reason`, sem `date`, `actor` e
-  `action`; há `provas_em_conjunto: insuficiente`, que não é um valor aceito, e evidências
-  de rejeitadas com `anchor.type`. Decidir o mapeamento (ex.: `scope` e `scoring` viram
-  parte de `reason`/`note`?) antes de rodar `make gold-fill` e `make gold-validate`.
+- **B02d (Leon): confirmar as 6 rejeitadas com `by = modelo`** em `processo.gold.json`
+  (r_5da53d3e756f, r_8914780ac4c4, r_38ecad1f06c5 e as três substituídas na migração:
+  r_fe9d16c2265e → r_c4153add951c, r_538dcbd2e453 → r_1642d9961603,
+  r_ac215fc90207 → r_de1f5167f615), trocando `by` para `humano` e registrando no log; e
+  rever r_3c8a554c061e (`provas_em_conjunto = suficiente` com soma 3 < corte 4).
 
 - **B04d: `classify_titles`/`classify_headings` não unificados.** Tentei
   nesta sessão (passar a variante da mensagem como parâmetro, preservando
@@ -245,7 +248,9 @@ Ordem atual: B00 → B00b → B01 → **B04** → B02 → B02b → B03 → B04 (
 - Criar repositório remoto no GitHub (map-relations) — aguardando a conta do Leon.
 - Resto do B04: leitura de TXT e EPUB; migrar url_loader ao contrato
   IngestResult (hoje é o único candidato real em codigo_morto.txt).
-- **B02 (Leon):** resolver a relação #3 do rascunho (D4), rodar `make gold-convert` e conferir
+- **B02:** `processo.gold.json` existe e valida (migrado no B02d; 0 erros); `make eval` roda
+  contra a obra real assim que houver uma execução do extrator (B03). Texto antigo: resolver a
+  relação #3 do rascunho (D4), rodar `make gold-convert` e conferir
   `processo.gold.json` (ainda não existe); só então `make eval` roda contra a obra real.
 - Bloco do capítulo de controle (§9 do plano do B02), a abrir depois da mesclagem do B02:
   `gold template`, `gold compare`, anotação do modelo para o cap. 5 e anotação às cegas do Leon.
@@ -270,15 +275,18 @@ Ordem atual: B00 → B00b → B01 → **B04** → B02 → B02b → B03 → B04 (
 - ADR 010 — Reconhecimento do MinerU Basic: campos reais, licença, custo.
 - ADR 011 — Ontologia de relações versionada; `claim_key` pelo RelationType; `alegada`.
 - ADR 012 — Formato do gabarito, âncora de evidência e leitura do gabarito pelo `eval`;
-  adendo B02d: `rejected_relations`, `revision_log` e o falso positivo "rejeitada conhecida".
+  adendo B02d: `rejected_relations` (com `chapters`), `revision_log`, id estável da evidência,
+  troca de identidade = rejeitar e criar, e o falso positivo "rejeitada conhecida".
 - ADR 013 — MLflow atrás de `RunTracker`; endereço fora da máquina recusado.
 
 ## Handoff
 
-**B02d (2026-12-15):** ver o bullet "B02d" em Concluído. Falta o Leon revisar
-`docs/blocks/B02d.md` e mesclar `b02d-rejeitadas` (sem push). Próximo passo é de dados:
-migrar `processo.gold.json` (ver Pendências) e então `make gold-validate GOLD=… PREV=<cópia
-anterior>`. O alerta de rejeitada pelo modelo some quando `rejection.by` vira `humano`.
+**B02d (2026-12-16):** ver o bullet "B02d" em Concluído. Migração do `processo.gold.json`
+feita (0 erros, 7 avisos; original em `data/golden/processo.gold.pre-b02d.json`). Falta o
+Leon revisar `docs/blocks/B02d.md`, confirmar as 6 rejeitadas pelo modelo (ver Pendências)
+e mesclar `b02d-rejeitadas` (sem push). Daqui em diante, antes de editar o gabarito, guardar
+uma cópia e validar com `make gold-validate GOLD=… PREV=<cópia>` (log só de acréscimos);
+troca de tipo, sujeito, objeto, `asserted_by` ou escopo = rejeitar a antiga e criar a nova.
 Como retomar: `make check` verde; `make ci` exige `git add` antes.
 
 **docs-site (2026-11-25):** ver o bullet "docs-site" em Concluído. Falta só o Leon revisar e

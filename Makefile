@@ -118,6 +118,13 @@ ifndef GOLD
 endif
 	$(RUN) python -m map_relations gold validate --gold $(GOLD) $(if $(PREV),--previous $(PREV))
 
+# Uso único (B02d): make gold-migrate GOLD=data/golden/processo.gold.json OUT=<arquivo novo>
+gold-migrate:
+ifndef GOLD
+	$(error uso: make gold-migrate GOLD=<gabarito> OUT=<arquivo novo>)
+endif
+	$(RUN) python -m map_relations gold migrate --gold $(GOLD) --out $(OUT)
+
 # Capítulo de controle (B02 §9)
 # make gold-template GOLD=data/golden/processo.gold.json CHAPTER=5 OUT=data/golden/processo.controle.cap5.json
 # make gold-compare REF=<humano> CAND=<modelo> CHAPTER=5 [REPORT=<json>]

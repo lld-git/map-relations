@@ -22,6 +22,7 @@ geral contrato aguardando bloco futuro), **só script** (ferramenta de apoio),
 | research/map_relations/evaluation/fill_offsets.py | `gold fill-offsets`: tudo ou nada (relações e rejeitadas), relatório sem texto da obra | evaluation/gold_cli, evaluation/eval_cli; testes | ativo |
 | research/map_relations/evaluation/convert_draft.py | `gold convert-draft`: conversão de uso único do rascunho | evaluation/gold_cli; testes | ativo |
 | research/map_relations/evaluation/gold_cli.py | subcomandos `gold fill-offsets`, `convert-draft`, `validate`, `template`, `compare` | \_\_main\_\_ | ativo |
+| research/map_relations/evaluation/migrate_gold.py | `gold migrate` (uso único, B02d): formato da revisão dos caps. 1–3 → formato atual, relação trocada no lugar vira rejeitada + nova | evaluation/gold_cli; testes | ativo |
 | research/map_relations/evaluation/gold_template.py | `gold template`: gabarito às cegas de um capítulo (sem relações) | evaluation/gold_cli; testes | ativo |
 | research/map_relations/evaluation/gold_compare.py | `gold compare`: modelo × humano num capítulo, medidas estrita e relaxada, divergências com `locate()` (inclusive rejeições) | evaluation/gold_cli; testes | ativo |
 | research/map_relations/evaluation/run_file.py | `RunFile`: formato da execução avaliada (B03 passa a emiti-lo) | evaluation/matching, evaluation/evaluate, eval_cli, scripts/generate_schemas; testes | ativo |
