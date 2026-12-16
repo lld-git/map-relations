@@ -2,7 +2,7 @@
 
 Uma seção por fase e checkpoint: objetivo, métricas, observações e
 aprendizados. Só métricas que existem de verdade; sem números inventados.
-Atualizado em 2026-11-25.
+Atualizado em 2026-12-16 (plano da V1, fases F0 a F6).
 
 ## B00 — Fundação (concluído em 2026-11-05)
 
@@ -210,6 +210,85 @@ a confirmação do Leon.
 fora do Git; `data/` agora fica fora dos dois. A revisão anterior tinha trocado
 `asserted_by` no lugar, mantendo um id que já não batia com a chave: o validador pega, e a
 regra "trocar identidade = rejeitar e criar" evita que se repita.
+
+# Plano da V1 — fases F0 a F6
+
+Do [plano do projeto V1–V3](plano-projeto.md) (28/11/2026): sete fases, 33 tarefas, entre
+255 e 388 horas do Leon (estimativas do plano, não medidas). Decisões nos ADRs 014 a 024
+(propostos). Cada tarefa vira um bloco com plano, execução, revisão e PR.
+
+**Ordem:** F0 primeiro; logo depois, a primeira medição (F2.1 e F2.3), que roda só com o
+que já existe, sem Neo4j nem API. Depois F1 (F1.4, MCP, só com os contratos da F1.2
+estáveis), o restante da F2 e F3 a F6. F3 depende de F1.6 e F2.7; F4, de F1.3 e F3.1; F5,
+de F4.1.
+
+## Portão da primeira medição (não iniciado)
+
+Com a passada única (F2.3) avaliada nas duas obras, na régua relaxada:
+
+- recall abaixo de 0,45 → a correferência de pronomes entra na V1 e o plano é reestimado;
+- precisão e recall já nas metas (P ≥ 0,85, R ≥ 0,60) → F2.4 a F2.6 viram opcionais e só
+  entram se melhorarem as métricas;
+- entre os dois → o plano segue como está.
+
+A decisão vira ADR (ADR 023).
+
+## F0 — Validar a régua (em andamento; 27–43 h estimadas)
+
+**Objetivo:** gabaritos confiáveis antes do motor: caps. 1–3 e controle do cap. 5 de *O
+Processo*, e 3 a 4 capítulos de *O Alienista*.
+
+**Tarefas:** F0.1 gabarito dos caps. 1–3; F0.2 `gold template` e `gold compare`; F0.3
+anotação às cegas do cap. 5 e adjudicação; F0.4 revisão completa dos caps. 1–3; F0.5
+ingestão de *O Alienista*; F0.6 gabarito de *O Alienista*.
+
+**Situação:** F0.2 concluída (B02c). F0.1 em parte: `processo.gold.json` valida sem erros
+(B02d: 36 relações, 6 rejeitadas); o critério do plano fala em 39 relações e na regra do
+paratexto, a conferir pelo Leon. F0.3 a F0.6 não iniciadas.
+
+## F1 — Fundações (em andamento; 41–61 h estimadas)
+
+**Objetivo:** camada de serviços com contratos, portas CLI/REST/MCP, fila de tarefas e
+`GraphStore` com Neo4j.
+
+**Tarefas:** F1.1 ADRs 014 a 024; F1.2 camada de serviços; F1.3 API REST e tipos
+TypeScript; F1.4 servidor MCP; F1.5 fila em SQLite; F1.6 `GraphStore` e Neo4j.
+
+**Situação:** F1.1 escrita na branch `adr-plano-v1` (onze ADRs, estado proposto); o aceite
+pede os ADRs aprovados. F1.2 a F1.6 não iniciadas.
+
+## F2 — Motor de extração (não iniciada; 88–132 h estimadas)
+
+**Objetivo:** elenco, menções, passada única (baseline N1, Mistral), candidatos, passadas
+dirigidas (N2), verificador cego, gravação no grafo e rodadas de ajuste até as metas.
+
+**Tarefas:** F2.1 elenco; F2.2 menções e busca; F2.3 passada única e portão; F2.4
+candidatos; F2.5 dirigidas; F2.6 verificador cego; F2.7 gravação e revisão (backend); F2.8
+ajuste até P ≥ 0,85 e R ≥ 0,60.
+
+## F3 — Consulta e exportação (não iniciada; 20–32 h estimadas)
+
+**Tarefas:** F3.1 linguagem de filtro → Cypher; F3.2 exportação JSON, CSV, GraphML e
+Markdown; F3.3 ferramentas MCP completas.
+
+## F4 — Interface (não iniciada; 57–84 h estimadas)
+
+**Tarefas:** F4.1 esqueleto React + TypeScript + Vite; F4.2 grafo com Cytoscape; F4.3 leitor
+com a prova; F4.4 busca; F4.5 revisão humana; F4.6 modo análise (substitui o antigo B02b).
+
+## F5 — Implantação (não iniciada; 18–30 h estimadas)
+
+**Tarefas:** F5.1 servidor Oracle, memória do Neo4j e backup; F5.2 Cloudflare Pages,
+Tunnel e Access, deploy pelo CI; F5.3 carga de *O Alienista* e testes de fumaça.
+
+## F6 — Aceite da V1 (não iniciada; 4–6 h estimadas)
+
+**Tarefas:** F6.1 conferência dos critérios de aceite do plano, relatório final e tag v1.0.
+
+# Checkpoints do plano anterior
+
+Os checkpoints abaixo são do plano anterior (CLAUDE.md, blocos B05 a B10). O plano da V1
+não os menciona; a reconciliação com F0–F6 fica para a aprovação dos ADRs 014 a 024.
 
 ## Checkpoint C1 — comparativo A/B/C (não iniciado)
 

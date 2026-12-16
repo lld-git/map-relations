@@ -1,8 +1,10 @@
-# Status — atualizado em 2026-12-16 (B02d na branch b02d-rejeitadas: rejeitadas, revision_log e migração do gabarito)
+# Status — atualizado em 2026-12-16 (branch adr-plano-v1: ADRs 014 a 024 propostos, plano da V1 versionado)
 
 Ordem dos blocos: B04 foi antecipado antes do B02 (decisão do Leon em
 2026-11-11), porque os offsets do gabarito referenciam o texto canônico.
 Ordem atual: B00 → B00b → B01 → **B04** → B02 → B02b → B03 → B04 (TXT/EPUB) → B04b → B05…
+Plano da V1 ([plano-projeto.md](plano-projeto.md), proposto): F0 → primeira medição (F2.1, F2.3)
+→ F1 → resto da F2 → F3 a F6; fases em [phases.md](phases.md).
 
 ## Concluído
 
@@ -197,7 +199,7 @@ Ordem atual: B00 → B00b → B01 → **B04** → B02 → B02b → B03 → B04 (
   .gitignore e no .dockerignore, navegação em `zensical.toml`. Diagramas Mermaid conferidos
   em Chrome headless: aparecem, mas o Zensical os carrega de unpkg.com, então precisam de
   internet (limitação registrada em docs/README.md). URLs locais no CLAUDE.md.
-- **B02d** — branch `b02d-rejeitadas`, a partir do master, sem push (dois commits). Schema do
+- **B02d** — mesclado no master (PR #10, squash). Schema do
   gabarito com `rejected_relations` (mesmo formato das relações + `rejection: {reason, by,
   date, chapters}`, evidências opcionais, inclusive as que contradizem; mesma chave nunca
   nas duas listas) e `revision_log` (só acréscimos: `date`, `actor`, `action`
@@ -212,8 +214,28 @@ Ordem atual: B00 → B00b → B01 → **B04** → B02 → B02b → B03 → B04 (
   0 erros, 7 avisos; original em `processo.gold.pre-b02d.json`. `data/` fora do ruff e do
   mypy. 535 testes (54 em `tests/test_gold_rejected.py`); `make check` e `make ci` verdes.
   Adendo no ADR 012. Relatório: [docs/blocks/B02d.md](blocks/B02d.md).
+- **adr-plano-v1** (F1.1) — branch `adr-plano-v1`, a partir do master com o B02d, sem push.
+  ADRs 014 a 024 escritos (contexto, decisão, alternativas, consequências; estado
+  **proposto**), com o Mistral como modelo padrão no ADR 018 e, no ADR 022, a regra de obra
+  protegida só com treino desligado e confirmado, senão Ollama local. `docs/plano-projeto.md`
+  versionado; fases F0 a F6 e o portão da primeira medição em `docs/phases.md`. ADRs, plano e
+  fases na navegação do `zensical.toml`; `tests/test_docs_nav.py` falha se algum .md de
+  docs/adr, docs/blocks ou docs/plans estiver fora dela (vale no `make check`; na imagem do
+  CI é pulado, porque `docs/` fica fora pelo .dockerignore). `zensical.toml` montado no
+  serviço `app`. Pendência do B02d (evidência com o mesmo id na mesma relação = erro) já
+  estava no código; ganhou testes para rejeitadas. 541 testes; `make check` e `make ci`
+  verdes. Relatório: [docs/blocks/F1.1.md](blocks/F1.1.md).
 
 ## Pendências
+
+- **adr-plano-v1 (Leon): aprovar os ADRs 014 a 024** (estado proposto) e, ao aprovar,
+  reconciliar o CLAUDE.md, que contradiz o plano em: níveis do "Método de extração" (N0–N5
+  × N1–N3 do ADR 018); "porte para TypeScript só após o C2", "apps e packages só a partir de
+  B09" e interface/TypeScript "fora do escopo" (ADR 021); "roda quase todo no navegador"
+  (ADR 021); "não adicione framework de agente" (SDK MCP, ADR 016); blocos B03/B05… e
+  checkpoints C1/C1b/C2 × fases F0–F6.
+- **F0.1:** o critério do plano pede 39 relações; o gabarito validado tem 36 relações e 6
+  rejeitadas. Conferir o número e a regra do paratexto.
 
 - **B02d (Leon): confirmar as 6 rejeitadas com `by = modelo`** em `processo.gold.json`
   (r_5da53d3e756f, r_8914780ac4c4, r_38ecad1f06c5 e as três substituídas na migração:
@@ -252,8 +274,9 @@ Ordem atual: B00 → B00b → B01 → **B04** → B02 → B02b → B03 → B04 (
   contra a obra real assim que houver uma execução do extrator (B03). Texto antigo: resolver a
   relação #3 do rascunho (D4), rodar `make gold-convert` e conferir
   `processo.gold.json` (ainda não existe); só então `make eval` roda contra a obra real.
-- Bloco do capítulo de controle (§9 do plano do B02), a abrir depois da mesclagem do B02:
-  `gold template`, `gold compare`, anotação do modelo para o cap. 5 e anotação às cegas do Leon.
+- Capítulo de controle (§9 do plano do B02; F0.3 no plano da V1): `gold template` e
+  `gold compare` prontos (B02c); faltam a anotação do modelo para o cap. 5, a anotação às
+  cegas do Leon e a adjudicação.
 - Medir o peso do `mlflow-skinny` na imagem dev (plano §14).
 - Limitação conhecida do pdf_loader: parágrafo que atravessa página sem hífen
   vira dois parágrafos; resolve-se com Docling no B04b.
@@ -278,8 +301,21 @@ Ordem atual: B00 → B00b → B01 → **B04** → B02 → B02b → B03 → B04 (
   adendo B02d: `rejected_relations` (com `chapters`), `revision_log`, id estável da evidência,
   troca de identidade = rejeitar e criar, e o falso positivo "rejeitada conhecida".
 - ADR 013 — MLflow atrás de `RunTracker`; endereço fora da máquina recusado.
+- ADRs 014 a 024 — **propostos** (plano da V1, F1.1): grafo único com `Claim` reificado (014);
+  Neo4j Community atrás de `GraphStore` (015); serviços agent-first com portas CLI/REST/MCP
+  (016); linguagem de filtro em JSON (017); pipeline de extração com Mistral padrão (018);
+  busca "aparece junto" (019); roteador de conversores (020); React no Cloudflare Pages e
+  back na Oracle via Tunnel (021); política de conteúdo (022); metas da V1 (023); fila em
+  SQLite (024).
 
 ## Handoff
+
+**adr-plano-v1 (2026-12-16):** ver o bullet "adr-plano-v1" em Concluído. Falta o Leon revisar
+e aprovar os ADRs 014 a 024 (mudar o status de cada um para "aceito") e decidir a
+reconciliação do CLAUDE.md (ver Pendências). Próximo passo do plano: F0 (régua), depois a
+primeira medição (F2.1 e F2.3). Ao criar .md em docs/adr, blocks ou plans, acrescentar ao
+`zensical.toml`: o `make check` falha se faltar. Como retomar: `make check` verde; `make ci`
+exige `git add` antes.
 
 **B02d (2026-12-16):** ver o bullet "B02d" em Concluído. Migração do `processo.gold.json`
 feita (0 erros, 7 avisos; original em `data/golden/processo.gold.pre-b02d.json`). Falta o

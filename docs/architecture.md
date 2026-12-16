@@ -231,3 +231,20 @@ papel e status está em [docs/mapa/arquivos.md](mapa/arquivos.md).
 | [010](adr/010-reconhecimento-mineru.md) | Reconhecimento do MinerU Basic: campos reais, licença, custo — sem adaptador |
 | [011](adr/011-ontologia-de-relacoes.md) | Ontologia de relações versionada; `claim_key` pelo RelationType; classe `alegada`; `narrative_scope` |
 | [012](adr/012-gabarito-e-ancora.md) | Formato do gabarito e âncora de evidência (citação + contexto + posição) |
+| [013](adr/013-mlflow-atras-de-runtracker.md) | MLflow atrás de `RunTracker`; endereço fora da máquina recusado |
+
+ADRs propostos pelo [plano do projeto V1–V3](plano-projeto.md) (tarefa F1.1, aguardam aprovação):
+
+| ADR | Decisão |
+|---|---|
+| [014](adr/014-grafo-unico-claim-reificado.md) | Grafo único com nós tipados pela ontologia; relação como nó `Claim` + aresta projetada; evento central na V3 |
+| [015](adr/015-neo4j-atras-de-graphstore.md) | Neo4j Community atrás de `GraphStore`; projeto como `project_id` |
+| [016](adr/016-modulos-agent-first.md) | Serviços com contrato; portas CLI, REST e MCP sem lógica; `job_id` para operação longa |
+| [017](adr/017-linguagem-de-filtro.md) | Linguagem de filtro em JSON, ciente da ontologia, traduzida para Cypher |
+| [018](adr/018-pipeline-de-extracao.md) | Pipeline: passada única (baseline), candidatos, dirigidas, verificação cega; Mistral como padrão |
+| [019](adr/019-busca-por-termo.md) | Busca por termo "aparece junto" na V1; por sentido na V3 |
+| [020](adr/020-roteador-de-conversores.md) | Roteador de conversores; Docling padrão; pdf.js no navegador no futuro |
+| [021](adr/021-front-react-e-implantacao.md) | React + Vite no Cloudflare Pages; back em Docker na Oracle via Tunnel |
+| [022](adr/022-politica-de-conteudo.md) | Obra protegida só local; modelo só com treino desligado e confirmado, senão Ollama local |
+| [023](adr/023-metas-de-qualidade-v1.md) | Metas da V1 (P ≥ 0,85, R ≥ 0,60 relaxada); régua validada antes do sistema |
+| [024](adr/024-fila-de-tarefas-sqlite.md) | Fila de tarefas e metadados em SQLite |
