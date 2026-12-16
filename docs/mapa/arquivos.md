@@ -17,16 +17,16 @@ geral contrato aguardando bloco futuro), **só script** (ferramenta de apoio),
 | research/map_relations/core/ontology.py | modelos do YAML, build_ontology (junta todos os erros), canonicalize, ancestors/family, disjoint_conflicts, relation_types | core/rules, core/ontology_lock, ontology_io, scripts/generate_ontology; tests/test_ontology | ativo |
 | research/map_relations/core/ontology_lock.py | trava de ids (relations.lock.json), sem I/O | scripts/generate_ontology; tests/test_ontology | ativo |
 | research/map_relations/ontology_io.py | load_ontology: YAML seguro com rejeição de chave duplicada | \_\_main\_\_ (`ontology check`), scripts/generate_ontology; tests/test_ontology_io | ativo |
-| research/map_relations/evaluation/gold.py | `GoldFile`, `Anchor`, `relation_proof`, `validate_gold` (regras do §3 que precisam de contexto) | evaluation/\*, scripts/generate_schemas; testes | ativo |
+| research/map_relations/evaluation/gold.py | `GoldFile`, `Anchor`, `RejectedRelation`, `RevisionEntry`, `relation_proof`, `validate_gold` (regras do §3 que precisam de contexto), `check_log_append_only` | evaluation/\*, scripts/generate_schemas; testes | ativo |
 | research/map_relations/evaluation/anchoring.py | `resolve_anchor`: âncora por citação + contexto, nunca por offset antigo | evaluation/fill_offsets, evaluation/convert_draft; testes | ativo |
-| research/map_relations/evaluation/fill_offsets.py | `gold fill-offsets`: tudo ou nada, relatório sem texto da obra | evaluation/gold_cli, evaluation/eval_cli; testes | ativo |
+| research/map_relations/evaluation/fill_offsets.py | `gold fill-offsets`: tudo ou nada (relações e rejeitadas), relatório sem texto da obra | evaluation/gold_cli, evaluation/eval_cli; testes | ativo |
 | research/map_relations/evaluation/convert_draft.py | `gold convert-draft`: conversão de uso único do rascunho | evaluation/gold_cli; testes | ativo |
 | research/map_relations/evaluation/gold_cli.py | subcomandos `gold fill-offsets`, `convert-draft`, `validate`, `template`, `compare` | \_\_main\_\_ | ativo |
 | research/map_relations/evaluation/gold_template.py | `gold template`: gabarito às cegas de um capítulo (sem relações) | evaluation/gold_cli; testes | ativo |
-| research/map_relations/evaluation/gold_compare.py | `gold compare`: modelo × humano num capítulo, medidas estrita e relaxada, divergências com `locate()` | evaluation/gold_cli; testes | ativo |
+| research/map_relations/evaluation/gold_compare.py | `gold compare`: modelo × humano num capítulo, medidas estrita e relaxada, divergências com `locate()` (inclusive rejeições) | evaluation/gold_cli; testes | ativo |
 | research/map_relations/evaluation/run_file.py | `RunFile`: formato da execução avaliada (B03 passa a emiti-lo) | evaluation/matching, evaluation/evaluate, eval_cli, scripts/generate_schemas; testes | ativo |
 | research/map_relations/evaluation/matching.py | alinhamento por nome/alias, chaves estrita e relaxada, casamento exato e no tipo pai | evaluation/evaluate; testes | ativo |
-| research/map_relations/evaluation/evaluate.py | métricas: tipo, família, atribuição, classe, nível/lente, prova, pessoas, controle, encaixado, alertas | evaluation/eval_cli; testes | ativo |
+| research/map_relations/evaluation/evaluate.py | métricas: tipo, família, atribuição, classe, nível/lente, prova, pessoas, controle, encaixado, alertas; falsos positivos "rejeitada conhecida" | evaluation/eval_cli; testes | ativo |
 | research/map_relations/evaluation/report.py | métricas planas (nomes estáveis) e `report.md` | evaluation/eval_cli; testes | ativo |
 | research/map_relations/evaluation/eval_cli.py | `eval --run --gold [--track]`; código 0 ou 2 | \_\_main\_\_; testes | ativo |
 | research/map_relations/tracking/null_tracker.py | `NullTracker`, o `RunTracker` padrão | evaluation/eval_cli; testes | ativo |

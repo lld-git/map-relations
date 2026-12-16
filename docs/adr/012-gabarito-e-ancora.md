@@ -115,3 +115,60 @@ Como o `eval` lê o gabarito, decidido na implementação do avaliador
   denominador. Macro é a média dos F1 dos tipos presentes em qualquer dos lados.
 - **Tipo inválido** (inexistente ou abstrato) é falso positivo, agrupado em
   `(tipo_invalido)`; ele nunca casa.
+
+## Adendo B02d (2026-12-15): relações rejeitadas e histórico de revisão
+
+**Contexto.** A revisão dos caps. 1–3 recusou relações propostas (pelo modelo ou pelo
+humano) e alterou outras. Sem lugar no formato, a recusa some do arquivo: o extrator que
+volta a propor a mesma relação aparece como um falso positivo qualquer, e não há registro
+de quem decidiu o quê.
+
+**Decisão (pedido do Leon, branch `b02d-rejeitadas`):**
+
+- **`rejected_relations`** (opcional, padrão `[]`): relações no **mesmo formato** das
+  `relations` (`RejectedRelation` herda `GoldRelation`: mesmas regras locais, mesmo id
+  derivado da `claim_key`), mais `rejection: {reason, by, date}`, com `by` em
+  `modelo | humano` e `date` em ISO (`AAAA-MM-DD`). As evidências são **opcionais** e podem
+  ser as que contradizem; quando existem, âncora e capítulo são conferidos contra o
+  canônico como nas aceitas, e o `fill-offsets` as refaz. Campos fora desses três em
+  `rejection` são recusados (`extra="forbid"`).
+- **Chave única entre as listas:** a mesma `claim_key` (com simetria, visão inversa,
+  `asserted_by` e escopo) não pode estar em `relations` e em `rejected_relations`; duas
+  rejeitadas com a mesma chave também são erro.
+- **`rejection.by = modelo` gera alerta** no `gold validate` até o humano confirmar. A
+  confirmação é trocar `by` para `humano` (e registrar a troca no log).
+- **`revision_log`** (opcional, padrão `[]`): lista **só de acréscimos**, cada item com
+  `date`, `actor` (texto livre), `action` (`criou | alterou | rejeitou | restaurou`),
+  `relation_id` (o id da relação, que é a chave derivada) e `note`. O `gold validate`
+  confere: datas que nunca voltam (item novo vai no fim), relação citada existente numa das
+  duas listas, e a última `rejeitou`/`restaurou` de cada relação coerente com a lista em
+  que ela está. Com `--previous <versão anterior>` (`make gold-validate PREV=…`), confere
+  também que o log antigo é **prefixo intacto** do novo (nada editado, nada removido).
+  Relação sem item no log é aceita (gabaritos anteriores a este adendo).
+- **Rejeitada não é positivo nem prova:** fica fora de `relation_proof`, dos pares de
+  controle e das métricas de acerto.
+- **Avaliação (`eval`):** claim que não acerta nenhum positivo e casa com uma rejeitada
+  **continua falso positivo**, contado também na categoria própria **"rejeitada
+  conhecida"** (`medidas.<medida>.exato.falsos_positivos`: `total`,
+  `rejeitada_conhecida`, `outros` e a lista claim → rejeitada, com quem rejeitou). O
+  casamento usa a chave da medida: na estrita, com `asserted_by`; na relaxada, sem. Só
+  rejeitadas `obra`, não fictícias e com tipo válido entram. A categoria é do acerto
+  exato (a família não a separa). Claim que casa só com relação **sem prova** continua
+  ignorada, antes desta categoria. MLflow: `fp.<medida>.total|rejeitada_conhecida|outros`,
+  `gabarito.rejeitadas` e `gabarito.rejeitadas_pelo_modelo`.
+- **`gold compare`:** o capítulo leva as rejeitadas com evidência nele ou sem evidência
+  nenhuma (não há trecho que as prenda a um capítulo). O que o modelo propõe e o humano
+  rejeitou sai como `so_no_modelo` marcado com `rejeitada_pelo_humano`; o que o modelo
+  rejeitou e o humano aceitou é a divergência `modelo_rejeitou`; rejeições iguais são
+  contadas em `rejeicoes.em_comum`, por medida.
+- **`gold template`:** às cegas também quanto a isto: sai com `rejected_relations` e
+  `revision_log` vazios.
+
+**Consequências.**
+
+- O `processo.gold.json` gravado pela revisão dos caps. 1–3 usa um formato anterior a este
+  adendo (`rejection` com `scope`, `note` e `scoring`, sem `by` e `date`; log com
+  `field`/`before`/`after`/`reason`; `provas_em_conjunto: insuficiente`) e **não carrega**
+  até ser migrado. A migração é decisão de dados do Leon, fora deste bloco.
+- "Só acréscimos" é conferido entre duas versões, não dentro de um arquivo isolado: sem
+  `--previous`, um log reescrito por inteiro com datas em ordem passa.

@@ -1,4 +1,4 @@
-# Status — atualizado em 2026-11-25 (B02 mesclado no master; branch docs-site: site da documentação)
+# Status — atualizado em 2026-12-15 (B02d na branch b02d-rejeitadas: rejeitadas e revision_log no gabarito)
 
 Ordem dos blocos: B04 foi antecipado antes do B02 (decisão do Leon em
 2026-11-11), porque os offsets do gabarito referenciam o texto canônico.
@@ -197,8 +197,26 @@ Ordem atual: B00 → B00b → B01 → **B04** → B02 → B02b → B03 → B04 (
   .gitignore e no .dockerignore, navegação em `zensical.toml`. Diagramas Mermaid conferidos
   em Chrome headless: aparecem, mas o Zensical os carrega de unpkg.com, então precisam de
   internet (limitação registrada em docs/README.md). URLs locais no CLAUDE.md.
+- **B02d** — branch `b02d-rejeitadas`, a partir do master, sem push. Schema do gabarito com
+  `rejected_relations` (mesmo formato das relações + `rejection: {reason, by, date}`,
+  evidências opcionais, inclusive as que contradizem; mesma chave nunca nas duas listas) e
+  `revision_log` (só acréscimos: `date`, `actor`, `action` criou|alterou|rejeitou|restaurou,
+  `relation_id`, `note`; `gold validate --previous`/`PREV=` confere que o log só cresceu).
+  `eval`: claim que casa com uma rejeitada é falso positivo na categoria "rejeitada
+  conhecida" (relatório e MLflow, `fp.<medida>.*`). `gold validate` alerta rejeitada com
+  `by = modelo` até a confirmação humana. `gold compare` marca o que o modelo propõe e o
+  humano rejeitou, e o que o modelo rejeitou e o humano aceitou; `gold template` sai sem
+  rejeitadas nem log. `data/` fora do ruff e do mypy. 517 testes (36 novos); `make check` e
+  `make ci` verdes. Adendo no ADR 012. Relatório: [docs/blocks/B02d.md](blocks/B02d.md).
 
 ## Pendências
+
+- **B02d (Leon): migrar `data/golden/processo.gold.json`** para o formato do adendo B02d do
+  ADR 012. Hoje ele não carrega: `rejection` tem `scope`/`note`/`scoring` e falta `by` e
+  `date`; o `revision_log` usa `field`/`before`/`after`/`reason`, sem `date`, `actor` e
+  `action`; há `provas_em_conjunto: insuficiente`, que não é um valor aceito, e evidências
+  de rejeitadas com `anchor.type`. Decidir o mapeamento (ex.: `scope` e `scoring` viram
+  parte de `reason`/`note`?) antes de rodar `make gold-fill` e `make gold-validate`.
 
 - **B04d: `classify_titles`/`classify_headings` não unificados.** Tentei
   nesta sessão (passar a variante da mensagem como parâmetro, preservando
@@ -212,14 +230,14 @@ Ordem atual: B00 → B00b → B01 → **B04** → B02 → B02b → B03 → B04 (
   não só de código) e marcar `LayoutLabel.titulo` nas linhas em maiúsculas
   do pdf_loader antes do `join_crossing_items` (hoje elas chegam como
   `texto`). Fica para outro bloco, com decisão do Leon sobre o subtítulo.
-- **B04d: licença do MinerU não confirmada no `LICENSE` do repositório**
+- **b02c-controle licença do MinerU não confirmada no `LICENSE` do repositório**
   porque **o repositório não tem esse arquivo** — não há remoto no GitHub
   ainda (ver pendência abaixo). A licença real (lida do pacote, ADR 010) é
   Apache 2.0 + termos adicionais do MinerU Team (uso comercial livre até
   100M MAU/USD 20M de receita mensal; atribuição obrigatória se expuser
   parsing via MinerU a terceiros). Decisão de criar o `LICENSE` e escolher
   os termos do projeto é do Leon.
-- Leon: adicionar 3–5 PDFs de diagramação variada em data/raw/ e listá-los em
+- **Leon:** adicionar 3–5 PDFs de diagramação variada em data/raw/ e listá-los em
   eval/pdfs/conjunto.txt; depois `make compare-all`.
 - Subtítulo em caixa mista grudado no título pelo Docling (ex.: "C A P Í T U L O
   IV A AMIGA DA MENINA BÜRSTNER"): corrigido na revisão humana do documento.md.
@@ -227,18 +245,16 @@ Ordem atual: B00 → B00b → B01 → **B04** → B02 → B02b → B03 → B04 (
 - Criar repositório remoto no GitHub (map-relations) — aguardando a conta do Leon.
 - Resto do B04: leitura de TXT e EPUB; migrar url_loader ao contrato
   IngestResult (hoje é o único candidato real em codigo_morto.txt).
-- B02 (Leon): resolver a relação #3 do rascunho (D4), rodar `make gold-convert` e conferir
+- **B02 (Leon):** resolver a relação #3 do rascunho (D4), rodar `make gold-convert` e conferir
   `processo.gold.json` (ainda não existe); só então `make eval` roda contra a obra real.
-- Capítulo de controle (cap. 5): comandos prontos no B02c; faltam a anotação do modelo
-  (`processo.modelo.cap5.json`, às cegas, mesmo processo externo dos caps. 1–3), a do Leon
-  (`gold template` → anotar → `gold fill-offsets`) e a adjudicação.
-- Seção B02b do CLAUDE.md a reescrever na linha do §8 (MLflow cobre tabelas e comparação;
-  painel só com telas de domínio): aguarda a aprovação do Leon.
 - Bloco do capítulo de controle (§9 do plano do B02), a abrir depois da mesclagem do B02:
   `gold template`, `gold compare`, anotação do modelo para o cap. 5 e anotação às cegas do Leon.
 - Medir o peso do `mlflow-skinny` na imagem dev (plano §14).
 - Limitação conhecida do pdf_loader: parágrafo que atravessa página sem hífen
   vira dois parágrafos; resolve-se com Docling no B04b.
+- **b02c-controle:**
+  "tornar públicas, num módulo matching, as funções de alinhamento usadas por eval e gold compare". ajuste de meia hora,  pode entrar no primeiro bloco da F2.
+
 
 ## Decisões recentes (com o número do ADR)
 
@@ -253,17 +269,18 @@ Ordem atual: B00 → B00b → B01 → **B04** → B02 → B02b → B03 → B04 (
 - ADR 009 — B04d: camada comum de layout entre conversores (Opção B).
 - ADR 010 — Reconhecimento do MinerU Basic: campos reais, licença, custo.
 - ADR 011 — Ontologia de relações versionada; `claim_key` pelo RelationType; `alegada`.
-- ADR 012 — Formato do gabarito, âncora de evidência e leitura do gabarito pelo `eval`.
+- ADR 012 — Formato do gabarito, âncora de evidência e leitura do gabarito pelo `eval`;
+  adendo B02d: `rejected_relations`, `revision_log` e o falso positivo "rejeitada conhecida".
 - ADR 013 — MLflow atrás de `RunTracker`; endereço fora da máquina recusado.
 
 ## Handoff
 
-**B02c (2026-11-28):** ver o bullet "B02c" em Concluído. Falta o Leon revisar e mesclar
-(`b02c-controle`, sem push). Próximo passo é de dados: resolver a relação #3 do rascunho,
-`make gold-convert`, depois `make gold-template` para o cap. 5 e anotar às cegas; a anotação
-do modelo vem do processo externo. Depois `make gold-compare ... CHAPTER=5`. A seção B02b do
-CLAUDE.md (reescrita aprovada) ainda não foi aplicada nesta branch: ela está na `docs-site`.
+**B02d (2026-12-15):** ver o bullet "B02d" em Concluído. Falta o Leon revisar
+`docs/blocks/B02d.md` e mesclar `b02d-rejeitadas` (sem push). Próximo passo é de dados:
+migrar `processo.gold.json` (ver Pendências) e então `make gold-validate GOLD=… PREV=<cópia
+anterior>`. O alerta de rejeitada pelo modelo some quando `rejection.by` vira `humano`.
 Como retomar: `make check` verde; `make ci` exige `git add` antes.
+
 **docs-site (2026-11-25):** ver o bullet "docs-site" em Concluído. Falta só o Leon revisar e
 mesclar. O que segue abaixo (B02) continua valendo: bloco do §9 ainda por abrir, `processo.gold.json`
 ainda por gerar. Ao criar arquivo em docs/adr, blocks ou plans, acrescentar em `zensical.toml`.

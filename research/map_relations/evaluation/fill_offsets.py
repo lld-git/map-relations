@@ -174,12 +174,18 @@ def fill_offsets(
     if not isinstance(relations, list):
         report.errors.append("gabarito sem lista 'relations'")
         return None, report
-    for i, rel in enumerate(relations):
+    rejected = out.get("rejected_relations", [])
+    if not isinstance(rejected, list):
+        report.errors.append("'rejected_relations' deve ser uma lista")
+        return None, report
+    # rejeitadas: evidência opcional (ADR 012, adendo B02d); as que existem são refeitas
+    items = [(rel, False) for rel in relations] + [(rel, True) for rel in rejected]
+    for i, (rel, is_rejected) in enumerate(items):
         if not isinstance(rel, dict) or rel.get("fictional"):
             continue
         label = str(rel.get("id") or f"#{i}")
-        evidence = rel.get("evidence")
-        if not isinstance(evidence, list) or not evidence:
+        evidence = rel.get("evidence", [] if is_rejected else None)
+        if not isinstance(evidence, list) or (not evidence and not is_rejected):
             report.errors.append(f"relação {label}: sem evidência (princípio 4)")
             continue
         for j, raw in enumerate(evidence):

@@ -32,6 +32,8 @@ nav = [
     "blocks/B01b.md",
     "blocks/B02.md",
     "blocks/B02a.md",
+    "blocks/B02c.md",
+    "blocks/B02d.md",
     "blocks/B04-docs.md",
     "blocks/B04-pkg.md",
     "blocks/B04.md",

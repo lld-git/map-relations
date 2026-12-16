@@ -190,6 +190,22 @@ palavra `databricks`, sem esquema, parece caminho local e é serviço remoto, en
 recusador de endereços trata as palavras reservadas; `make eval RUN=…` sobrescreve a
 variável `RUN` do Makefile, por isso o alvo usa `RUN_APP`.
 
+## B02d — Relações rejeitadas e histórico de revisão (concluído em 2026-12-15)
+
+**Objetivo:** guardar no gabarito as relações examinadas e recusadas, com quem recusou e
+quando, e um histórico só de acréscimos; medir à parte o extrator que repete uma relação
+já recusada.
+
+**Métricas:** 517 testes (36 novos em `tests/test_gold_rejected.py`); `make check` e
+`make ci` verdes. Cenário sintético: estrita 3 FP (1 rejeitada conhecida), relaxada 3 FP
+(2 rejeitadas conhecidas, porque a relaxada ignora o `asserted_by`).
+
+**Observações:** adendo B02d do ADR 012. O `processo.gold.json` da revisão dos caps. 1–3
+usa um formato anterior ao do adendo e precisa de migração (decisão do Leon).
+
+**Aprendizados:** `ruff` e `mypy` varriam `data/`, onde o humano guarda scripts locais
+fora do Git; `data/` agora fica fora dos dois.
+
 ## Checkpoint C1 — comparativo A/B/C (não iniciado)
 
 Fecha com o relatório do B06: regras vs. LLM vs. híbrido contra o gabarito.

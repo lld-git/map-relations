@@ -21,7 +21,7 @@ from map_relations.evaluation.fill_offsets import (
     fill_offsets,
     load_canonical,
 )
-from map_relations.evaluation.gold import load_gold, validate_gold
+from map_relations.evaluation.gold import check_log_append_only, load_gold, validate_gold
 from map_relations.evaluation.gold_compare import compare_gold, render
 from map_relations.evaluation.gold_template import make_template
 from map_relations.evaluation.matching import EvalInputError
@@ -100,13 +100,18 @@ def cmd_convert_draft(
     return 0
 
 
-def cmd_validate(gold: Path, canonical: Path | None, processed: Path) -> int:
+def cmd_validate(
+    gold: Path, canonical: Path | None, processed: Path, previous: Path | None = None
+) -> int:
     try:
         canon = _canonical(canonical, processed)
         parsed = load_gold(gold)
+        before = load_gold(previous) if previous is not None else None
     except (CanonicalError, OSError, ValueError, ValidationError) as exc:
         return _err(str(exc).splitlines()[0])
     rep = validate_gold(parsed, load_ontology(), canon)
+    if before is not None:
+        rep.errors.extend(check_log_append_only(before, parsed))
     for e in rep.errors:
         print(f"erro: {e}")
     for w in rep.warnings:
@@ -117,8 +122,10 @@ def cmd_validate(gold: Path, canonical: Path | None, processed: Path) -> int:
         f"por conjunto declarado, {via.count('nenhuma')} sem prova"
     )
     print(
-        f"gabarito: {len(parsed.relations)} relações, {len(parsed.entities)} entidades, "
-        f"{len(parsed.negative_pairs)} pares de controle — "
+        f"gabarito: {len(parsed.relations)} relações, "
+        f"{len(parsed.rejected_relations)} rejeitadas, {len(parsed.entities)} entidades, "
+        f"{len(parsed.negative_pairs)} pares de controle, "
+        f"{len(parsed.revision_log)} itens no revision_log — "
         f"{len(rep.errors)} erro(s), {len(rep.warnings)} aviso(s)"
     )
     return 0 if rep.ok else 1
@@ -134,7 +141,10 @@ def cmd_template(gold: Path, chapter: str, out: Path) -> int:
     except (OSError, ValueError, ValidationError) as exc:
         return _err(str(exc).splitlines()[0])
     _write_json(out, data)
-    print(f"gravado: {out} ({len(data['entities'])} entidades, sem relações nem pares de controle)")
+    print(
+        f"gravado: {out} ({len(data['entities'])} entidades, sem relações, rejeitadas, "
+        "revision_log nem pares de controle)"
+    )
     return 0
 
 
